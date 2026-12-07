@@ -234,7 +234,7 @@ class powerdns (
       $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, 'deep', {})
       $powerdns_recursor_config.each| $conf_title, $data| {
         powerdns::config { $conf_title:
-          * => $data + { 'type' => 'recursor' },
+          * => { 'type' => 'recursor' } + $data,
         }
       }
     }
