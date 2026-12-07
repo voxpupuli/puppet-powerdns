@@ -221,7 +221,7 @@ class powerdns (
     $powerdns_auth_config = lookup('powerdns::auth::config', Hash, 'deep', {})
     $powerdns_auth_config.each |$conf_title, $data| {
       powerdns::config { $conf_title:
-        * => $data + { 'type' => 'authoritative' },
+        * => { 'type' => 'authoritative' } + $data,
       }
     }
   }
