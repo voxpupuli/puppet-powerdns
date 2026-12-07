@@ -1,6 +1,6 @@
 {
   "name": "voxpupuli-powerdns",
-  "version": "6.0.1-rc0",
+  "version": "6.1.0",
   "author": "voxpupuli",
   "summary": "A module to install and configure PowerDNS 4.x authoritative server and recursor",
   "license": "Apache-2.0",
@@ -10,11 +10,11 @@
   "dependencies": [
     {
       "name": "puppetlabs/stdlib",
-      "version_requirement": ">= 9.0.0 < 10.0.0"
+      "version_requirement": ">= 9.0.0 < 11.0.0"
     },
     {
       "name": "puppetlabs/mysql",
-      "version_requirement": ">= 15.0.0 < 17.0.0"
+      "version_requirement": ">= 15.0.0 < 19.0.0"
     },
     {
       "name": "puppetlabs/postgresql",
@@ -26,7 +26,7 @@
     },
     {
       "name": "puppet/epel",
-      "version_requirement": ">=1.0.0 < 6.0.0"
+      "version_requirement": ">=1.0.0 < 7.0.0"
     }
   ],
   "operatingsystem_support": [
@@ -51,23 +51,23 @@
       ]
     },
     {
-      "operatingsystem": "Ubuntu",
-      "operatingsystemrelease": [
-        "24.04"
-      ]
-    },
-    {
       "operatingsystem": "Debian",
       "operatingsystemrelease": [
         "11",
         "12"
+      ]
+    },
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": [
+        "24.04"
       ]
     }
   ],
   "requirements": [
     {
       "name": "openvox",
-      "version_requirement": ">= 8.19.0 < 9.0.0"
+      "version_requirement": ">= 8.19.0 < 10.0.0"
     }
   ],
   "tags": [

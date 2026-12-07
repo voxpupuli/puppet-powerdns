@@ -19,7 +19,8 @@
 
 ### Defined types
 
-* [`powerdns::config`](#powerdns--config): Manage powerdns settings
+* [`powerdns::config`](#powerdns--config): Manage powerdns settings in old configuration format.
+Supported up to recursor version 5.2.
 
 ### Resource types
 
@@ -107,6 +108,9 @@ The following parameters are available in the `powerdns` class:
 * [`authoritative_group`](#-powerdns--authoritative_group)
 * [`authoritative_file_owner`](#-powerdns--authoritative_file_owner)
 * [`authoritative_file_group`](#-powerdns--authoritative_file_group)
+* [`recursor_use_yaml`](#-powerdns--recursor_use_yaml)
+* [`recursor_local_config_file`](#-powerdns--recursor_local_config_file)
+* [`recursor_local_config`](#-powerdns--recursor_local_config)
 
 ##### <a name="-powerdns--authoritative_package_name"></a>`authoritative_package_name`
 
@@ -120,6 +124,8 @@ Data type: `String[1]`
 
 Authoritative server ensure property
 
+Default value: `'installed'`
+
 ##### <a name="-powerdns--authoritative_extra_packages"></a>`authoritative_extra_packages`
 
 Data type: `Optional[Array[String[1]]]`
@@ -131,6 +137,8 @@ Extra packages to install with the authoritative server
 Data type: `String[1]`
 
 Authoritative server extra packages ensure property
+
+Default value: `'installed'`
 
 ##### <a name="-powerdns--authoritative_service_name"></a>`authoritative_service_name`
 
@@ -152,9 +160,11 @@ Authoritative config file path
 
 ##### <a name="-powerdns--authoritative_version"></a>`authoritative_version`
 
-Data type: `Pattern[/4\.[0-9]+/]`
+Data type: `Pattern[/[45]\.[0-9]+/]`
 
 Authoritative server version
+
+Default value: `'4.9'`
 
 ##### <a name="-powerdns--db_file"></a>`db_file`
 
@@ -193,6 +203,8 @@ Data type: `String[1]`
 
 Recursor package ensure property
 
+Default value: `'installed'`
+
 ##### <a name="-powerdns--recursor_service_name"></a>`recursor_service_name`
 
 Data type: `String[1]`
@@ -217,11 +229,15 @@ Data type: `String[1]`
 
 Under which user recursor is running
 
+Default value: `'pdns'`
+
 ##### <a name="-powerdns--recursor_group"></a>`recursor_group`
 
 Data type: `String[1]`
 
 Under which group recursor is running
+
+Default value: `'pdns'`
 
 ##### <a name="-powerdns--recursor_file_owner"></a>`recursor_file_owner`
 
@@ -229,17 +245,23 @@ Data type: `String[1]`
 
 Owner of recursor config files
 
+Default value: `'root'`
+
 ##### <a name="-powerdns--recursor_file_group"></a>`recursor_file_group`
 
 Data type: `String[1]`
 
 Group of recursor config files
 
+Default value: `'%{lookup('powerdns::recursor_group')}'`
+
 ##### <a name="-powerdns--recursor_version"></a>`recursor_version`
 
 Data type: `Pattern[/[4,5]\.[0-9]+/]`
 
 Recursor version
+
+Default value: `'5.0'`
 
 ##### <a name="-powerdns--sqlite_package_name"></a>`sqlite_package_name`
 
@@ -491,11 +513,11 @@ Default value: `false`
 
 ##### <a name="-powerdns--forward_zones"></a>`forward_zones`
 
-Data type: `Hash`
+Data type: `Optional[Variant[Hash,Tuple]]`
 
 Configures recursor forward_zones
 
-Default value: `{}`
+Default value: `undef`
 
 ##### <a name="-powerdns--autoprimaries"></a>`autoprimaries`
 
@@ -545,6 +567,30 @@ Group of authoritative config files
 
 Default value: `$authoritative_group`
 
+##### <a name="-powerdns--recursor_use_yaml"></a>`recursor_use_yaml`
+
+Data type: `Boolean`
+
+
+
+Default value: `false`
+
+##### <a name="-powerdns--recursor_local_config_file"></a>`recursor_local_config_file`
+
+Data type: `Optional[Stdlib::Absolutepath]`
+
+
+
+Default value: `undef`
+
+##### <a name="-powerdns--recursor_local_config"></a>`recursor_local_config`
+
+Data type: `Optional[Hash]`
+
+
+
+Default value: `undef`
+
 ### <a name="powerdns--authoritative"></a>`powerdns::authoritative`
 
 powerdns::authoritative
@@ -577,19 +623,59 @@ sqlite backend for powerdns
 
 powerdns recursor
 
+* **See also**
+  * https://doc.powerdns.com/recursor/yamlsettings.html
+
 #### Parameters
 
 The following parameters are available in the `powerdns::recursor` class:
 
 * [`forward_zones`](#-powerdns--recursor--forward_zones)
+* [`config`](#-powerdns--recursor--config)
+* [`forward_zones_file`](#-powerdns--recursor--forward_zones_file)
+* [`include`](#-powerdns--recursor--include)
+* [`config_includedir`](#-powerdns--recursor--config_includedir)
 
 ##### <a name="-powerdns--recursor--forward_zones"></a>`forward_zones`
 
-Data type: `Hash`
+Data type: `Optional[Variant[Hash,Tuple]]`
 
 Hash containing zone => dns servers pairs
 
 Default value: `$powerdns::forward_zones`
+
+##### <a name="-powerdns--recursor--config"></a>`config`
+
+Data type: `Hash`
+
+recursor config (will be converted to YAML)
+when powerdns::recursor_use_yaml is set to `true`
+
+Default value: `{}`
+
+##### <a name="-powerdns--recursor--forward_zones_file"></a>`forward_zones_file`
+
+Data type: `String`
+
+filename (without extension)
+
+Default value: `'forward_zones'`
+
+##### <a name="-powerdns--recursor--include"></a>`include`
+
+Data type: `Hash`
+
+Key as filename and its contents as value
+
+Default value: `{}`
+
+##### <a name="-powerdns--recursor--config_includedir"></a>`config_includedir`
+
+Data type: `Stdlib::Absolutepath`
+
+
+
+Default value: `"${powerdns::recursor_configdir}/recursor.d"`
 
 ### <a name="powerdns--repo"></a>`powerdns::repo`
 
@@ -599,7 +685,11 @@ powerdns::repo
 
 ### <a name="powerdns--config"></a>`powerdns::config`
 
-Manage powerdns settings
+Manage powerdns settings in old configuration format.
+Supported up to recursor version 5.2.
+
+* **See also**
+  * https://doc.powerdns.com/recursor/settings.html
 
 #### Parameters
 
@@ -889,7 +979,6 @@ The following parameters are available in the `powerdns_zone_private` type.
 * [`config_name`](#-powerdns_zone_private--config_name)
 * [`manage_records`](#-powerdns_zone_private--manage_records)
 * [`name`](#-powerdns_zone_private--name)
-* [`provider`](#-powerdns_zone_private--provider)
 * [`show_diff`](#-powerdns_zone_private--show_diff)
 
 ##### <a name="-powerdns_zone_private--config_dir"></a>`config_dir`
@@ -917,11 +1006,6 @@ Default value: `true`
 namevar
 
 name of the zone name as namevar
-
-##### <a name="-powerdns_zone_private--provider"></a>`provider`
-
-The specific backend to use for this `powerdns_zone_private` resource. You will seldom need to specify this --- Puppet
-will usually discover the appropriate provider for your platform.
 
 ##### <a name="-powerdns_zone_private--show_diff"></a>`show_diff`
 
@@ -991,4 +1075,3 @@ Optional[Variant[
     Sensitive[String[1]]
   ]]
 ```
-

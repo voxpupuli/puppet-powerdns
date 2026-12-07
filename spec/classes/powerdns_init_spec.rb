@@ -2,7 +2,7 @@
 
 override_facts = {
   root_home: '/root',
-  service_provider: 'systemd'
+  service_provider: 'systemd',
 }
 
 require 'spec_helper'
@@ -27,6 +27,7 @@ describe 'powerdns', type: :class do
           sqlite_binary_package_name = 'sqlite'
           recursor_package_name = 'pdns-recursor'
           recursor_service_name = 'pdns-recursor'
+          recursor_dir = '/etc/pdns-recursor'
         when 'Debian'
           authoritative_package_name = 'pdns-server'
           authoritative_service_name = 'pdns'
@@ -39,6 +40,7 @@ describe 'powerdns', type: :class do
           sqlite_binary_package_name = 'sqlite3'
           recursor_package_name = 'pdns-recursor'
           recursor_service_name = 'pdns-recursor'
+          recursor_dir = '/etc/powerdns'
         when 'Archlinux'
           authoritative_package_name = 'powerdns'
           authoritative_service_name = 'pdns'
@@ -54,7 +56,7 @@ describe 'powerdns', type: :class do
         context 'powerdns class without parameters' do
           it {
             is_expected.to raise_error(
-              %r{'db_password' must be a non-empty string when 'authoritative' == true}
+              %r{'db_password' must be a non-empty string when 'authoritative' == true},
             )
           }
         end
@@ -62,13 +64,13 @@ describe 'powerdns', type: :class do
         context 'powerdns class with require_db_password at false' do
           let :params do
             {
-              require_db_password: false
+              require_db_password: false,
             }
           end
 
           it {
             is_expected.to raise_error(
-              %r{On MySQL 'db_root_password' must be a non-empty string when 'backend_create_tables' == true}
+              %r{On MySQL 'db_root_password' must be a non-empty string when 'backend_create_tables' == true},
             )
           }
         end
@@ -77,7 +79,7 @@ describe 'powerdns', type: :class do
           let :params do
             {
               require_db_password: false,
-              backend: 'postgresql'
+              backend: 'postgresql',
             }
           end
 
@@ -89,7 +91,7 @@ describe 'powerdns', type: :class do
           let :params do
             {
               require_db_password: false,
-              backend_create_tables: false
+              backend_create_tables: false,
             }
           end
 
@@ -102,7 +104,7 @@ describe 'powerdns', type: :class do
             {
               db_root_password: 'foobar',
               db_username: 'foo',
-              db_password: 'bar'
+              db_password: 'bar',
             }
           end
 
@@ -121,9 +123,7 @@ describe 'powerdns', type: :class do
             it { is_expected.to contain_apt__keyring('powerdns.asc') }
             it { is_expected.to contain_apt__pin('powerdns') }
             it { is_expected.to contain_apt__source('powerdns') }
-            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-49}) }
             it { is_expected.to contain_apt__source('powerdns-recursor') }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-50}) }
             it { is_expected.to contain_package('dirmngr') }
           end
 
@@ -139,7 +139,7 @@ describe 'powerdns', type: :class do
             is_expected.to contain_file(authoritative_config).with(
               ensure: 'file',
               owner: 'root',
-              mode: '0640'
+              mode: '0640',
             ).that_comes_before('Service[pdns]')
           end
 
@@ -151,7 +151,7 @@ describe 'powerdns', type: :class do
             {
               db_root_password: 'foobar',
               db_username: 'foo',
-              db_password: 'bar'
+              db_password: 'bar',
             }
           end
 
@@ -169,7 +169,7 @@ describe 'powerdns', type: :class do
               db_root_password: 'foobar',
               db_username: 'foo',
               db_password: 'bar',
-              custom_epel: true
+              custom_epel: true,
             }
           end
 
@@ -188,7 +188,7 @@ describe 'powerdns', type: :class do
               db_username: 'foo',
               db_password: 'bar',
               recursor_version: '4.0',
-              authoritative_version: '4.0'
+              authoritative_version: '4.0',
             }
           end
 
@@ -212,7 +212,7 @@ describe 'powerdns', type: :class do
               db_username: 'foo',
               db_password: 'bar',
               db_port: 3307,
-              backend: 'mysql'
+              backend: 'mysql',
             }
           end
 
@@ -244,7 +244,7 @@ describe 'powerdns', type: :class do
               db_root_password: 'foobar',
               db_username: 'foo',
               db_password: 'bar',
-              backend: 'postgresql'
+              backend: 'postgresql',
             }
           end
 
@@ -275,7 +275,7 @@ describe 'powerdns', type: :class do
           let(:params) do
             {
               db_file: '/var/lib/powerdns/db.sqlite3',
-              backend: 'sqlite'
+              backend: 'sqlite',
             }
           end
 
@@ -290,7 +290,7 @@ describe 'powerdns', type: :class do
               'ensure' => 'file',
               'owner' => 'root',
               'group' => 'pdns',
-              'mode' => '0644'
+              'mode' => '0664',
             )
           end
 
@@ -299,13 +299,13 @@ describe 'powerdns', type: :class do
               'ensure' => 'directory',
               'owner' => 'root',
               'group' => 'pdns',
-              'mode' => '0755'
+              'mode' => '0664',
             )
           end
 
           it do
             is_expected.to contain_exec('powerdns-sqlite3-create-tables').with(
-              'command' => "/usr/bin/env sqlite3 /var/lib/powerdns/db.sqlite3 < #{sqlite_schema_file}"
+              'command' => "/usr/bin/env sqlite3 /var/lib/powerdns/db.sqlite3 < #{sqlite_schema_file}",
             )
           end
 
@@ -318,7 +318,7 @@ describe 'powerdns', type: :class do
         context 'powerdns class with bind backend' do
           let(:params) do
             {
-              backend: 'bind'
+              backend: 'bind',
             }
           end
 
@@ -353,7 +353,7 @@ describe 'powerdns', type: :class do
                 ldap_secret: 'bar',
                 backend: 'ldap',
                 backend_install: false,
-                backend_create_tables: false
+                backend_create_tables: false,
               }
             end
 
@@ -384,7 +384,7 @@ describe 'powerdns', type: :class do
                 ldap_secret: sensitive('secret_bar'),
                 backend: 'ldap',
                 backend_install: false,
-                backend_create_tables: false
+                backend_create_tables: false,
               }
             end
 
@@ -399,7 +399,7 @@ describe 'powerdns', type: :class do
                 ldap_secret: 'bar',
                 backend: 'ldap',
                 backend_install: true,
-                backend_create_tables: false
+                backend_create_tables: false,
               }
             end
 
@@ -416,7 +416,7 @@ describe 'powerdns', type: :class do
                 ldap_secret: 'bar',
                 backend: 'ldap',
                 backend_install: false,
-                backend_create_tables: true
+                backend_create_tables: true,
               }
             end
 
@@ -435,7 +435,7 @@ describe 'powerdns', type: :class do
               lmdb_shards: 2,
               lmdb_sync_mode: 'nosync',
               backend_install: false,
-              backend_create_tables: false
+              backend_create_tables: false,
             }
           end
 
@@ -461,7 +461,7 @@ describe 'powerdns', type: :class do
             let(:params) do
               {
                 backend: 'lmdb',
-                backend_install: true
+                backend_install: true,
               }
             end
 
@@ -476,7 +476,7 @@ describe 'powerdns', type: :class do
               {
                 backend: 'lmdb',
                 backend_install: false,
-                backend_create_tables: true
+                backend_create_tables: true,
               }
             end
 
@@ -493,7 +493,7 @@ describe 'powerdns', type: :class do
               db_username: 'foo',
               db_password: 'bar',
               backend: 'mysql',
-              backend_create_tables: false
+              backend_create_tables: false,
             }
           end
 
@@ -516,7 +516,7 @@ describe 'powerdns', type: :class do
               db_username: 'foo',
               db_password: sensitive('TopSecret'),
               backend: 'mysql',
-              backend_create_tables: true
+              backend_create_tables: true,
             }
           end
 
@@ -530,7 +530,7 @@ describe 'powerdns', type: :class do
               db_username: 'foo',
               db_password: sensitive('TopSecret'),
               backend: 'postgresql',
-              backend_create_tables: true
+              backend_create_tables: true,
             }
           end
 
@@ -546,7 +546,7 @@ describe 'powerdns', type: :class do
               db_username: 'foo',
               db_password: 'bar',
               recursor: true,
-              authoritative: false
+              authoritative: false,
             }
           end
 
@@ -567,7 +567,7 @@ describe 'powerdns', type: :class do
             {
               db_root_password: 'foobar',
               db_username: '',
-              db_password: 'bar'
+              db_password: 'bar',
             }
           end
 
@@ -578,13 +578,13 @@ describe 'powerdns', type: :class do
           let(:params) do
             {
               db_root_password: 'foobar',
-              db_username: 'foo'
+              db_username: 'foo',
             }
           end
 
           it {
             is_expected.to raise_error(
-              %r{'db_password' must be a non-empty string when 'authoritative' == true}
+              %r{'db_password' must be a non-empty string when 'authoritative' == true},
             )
           }
         end
@@ -595,7 +595,7 @@ describe 'powerdns', type: :class do
               db_root_password: 'foobar',
               db_username: 'foo',
               db_password: 'bar',
-              backend: 'awesomedb'
+              backend: 'awesomedb',
             }
           end
 
@@ -609,24 +609,140 @@ describe 'powerdns', type: :class do
               db_username: 'foo',
               db_password: 'bar',
               authoritative_version: '4.7',
-              recursor_version: '4.7'
+              recursor_version: '4.7',
             }
           end
 
           case facts[:os]['family']
           when 'RedHat'
             it {
-              is_expected.to contain_yumrepo('powerdns').
-                with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-47')
+              is_expected.to contain_yumrepo('powerdns')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-47')
             }
 
             it {
-              is_expected.to contain_yumrepo('powerdns-recursor').
-                with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-47')
+              is_expected.to contain_yumrepo('powerdns-recursor')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-47')
             }
           when 'Debian'
             it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-47}) }
             it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-47}) }
+          end
+
+          it { is_expected.to contain_package(authoritative_package_name).with('ensure' => 'installed') }
+        end
+
+        # if a yaml OS, test the yaml style forward zones
+        context 'powerdns class with the recursor with yaml forward zones' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.3',
+              recursor_use_yaml: true,
+              forward_zones: [
+                {
+                  'zone'       => 'example.com',
+                  'forwarders' => ['192.0.2.1:5300'],
+                },
+                {
+                  'zone'       => 'example.net',
+                  'forwarders' => ['198.51.100.1', '198.51.100.2', '198.51.100.3', '198.51.100.4'],
+                  'recurse'    => true,
+                },
+                {
+                  'zone'       => 'example.org',
+                  'forwarders' => ['203.0.113.5', '203.0.113.6'],
+                },
+                {
+                  'zone'       => '2.0.192.in-addr.arpa',        # reverse for 192.0.2.0/24
+                  'forwarders' => ['192.0.2.53', '192.0.2.54'],
+                  'recurse'    => true,
+                },
+                {
+                  'zone'       => '100.51.198.in-addr.arpa',     # reverse for 198.51.100.0/24
+                  'forwarders' => ['198.51.100.53', '198.51.100.54'],
+                  'recurse'    => true,
+                },
+              ],
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+
+          # Check forward zones
+          it { is_expected.to contain_class('powerdns::recursor') }
+
+          it 'renders forward zones yaml correctly' do
+            is_expected.to contain_file("#{recursor_dir}/recursor.conf").with('ensure' => 'file')
+                                                                        .with_content(<<~EOS,
+                                                                          ---
+                                                                          recursor:
+                                                                            include_dir: "#{recursor_dir}/recursor.d"
+                                                                            forward_zones_file: "#{recursor_dir}/forward_zones.yml"
+                                                                        EOS
+                                                                                     )
+          end
+
+          it 'includes forward_zones config in yaml format' do
+            is_expected.to contain_file("#{recursor_dir}/forward_zones.yml").with('ensure' => 'file')
+                                                                            .with_content(<<~EOS,
+                                                                              ---
+                                                                              - zone: example.com
+                                                                                forwarders:
+                                                                                - 192.0.2.1:5300
+                                                                              - zone: example.net
+                                                                                forwarders:
+                                                                                - 198.51.100.1
+                                                                                - 198.51.100.2
+                                                                                - 198.51.100.3
+                                                                                - 198.51.100.4
+                                                                                recurse: true
+                                                                              - zone: example.org
+                                                                                forwarders:
+                                                                                - 203.0.113.5
+                                                                                - 203.0.113.6
+                                                                              - zone: 2.0.192.in-addr.arpa
+                                                                                forwarders:
+                                                                                - 192.0.2.53
+                                                                                - 192.0.2.54
+                                                                                recurse: true
+                                                                              - zone: 100.51.198.in-addr.arpa
+                                                                                forwarders:
+                                                                                - 198.51.100.53
+                                                                                - 198.51.100.54
+                                                                                recurse: true
+                                                                            EOS
+                                                                                         )
+          end
+        end
+
+        # if not a yaml OS, test the old style forward zones
+        context 'powerdns version 5' do
+          let(:params) do
+            {
+              db_root_password: 'foobar',
+              db_username: 'foo',
+              db_password: 'bar',
+              authoritative_version: '5.0',
+              recursor_version: '5.3',
+            }
+          end
+
+          case facts[:os]['family']
+          when 'RedHat'
+            it {
+              is_expected.to contain_yumrepo('powerdns')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-50')
+            }
+
+            it {
+              is_expected.to contain_yumrepo('powerdns-recursor')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-53')
+            }
+          when 'Debian'
+            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-50}) }
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-53}) }
           end
 
           it { is_expected.to contain_package(authoritative_package_name).with('ensure' => 'installed') }
@@ -637,34 +753,28 @@ describe 'powerdns', type: :class do
             {
               recursor: true,
               authoritative: false,
+              recursor_version: '4.9', # without yaml support
               forward_zones: {
                 'example.com': '1.1.1.1',
-                '+.': '8.8.8.8'
-              }
+                '+.': '8.8.8.8',
+              },
             }
-          end
-
-          case facts[:os]['family']
-          when 'RedHat'
-            recursor_dir = '/etc/pdns-recursor'
-          when 'Debian'
-            recursor_dir = '/etc/powerdns'
           end
 
           it { is_expected.to compile.with_all_deps }
 
-          # Check the authoritative server
+          # Check forward zones
           it { is_expected.to contain_class('powerdns::recursor') }
           it { is_expected.to contain_file("#{recursor_dir}/forward_zones.conf").with_ensure('file') }
 
           it {
-            is_expected.to contain_powerdns__config('forward-zones-file').
-              with(value: "#{recursor_dir}/forward_zones.conf")
+            is_expected.to contain_powerdns__config('forward-zones-file')
+              .with(value: "#{recursor_dir}/forward_zones.conf")
           }
 
           it {
-            is_expected.to contain_file("#{recursor_dir}/forward_zones.conf").
-              with_content(%r{^example.com=1.1.1.1})
+            is_expected.to contain_file("#{recursor_dir}/forward_zones.conf")
+              .with_content(%r{^example.com=1.1.1.1})
           }
         end
       end

@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
 override_facts = {
-  root_home: '/root'
+  root_home: '/root',
 }
 
 require 'spec_helper'
+
 describe 'powerdns::config' do
   context 'supported operating systems' do
     on_supported_os.each do |os, facts|
@@ -18,11 +19,14 @@ describe 'powerdns::config' do
         end
 
         let(:pre_condition) do
-          'class { "::powerdns":
+          'class { "powerdns":
             db_root_password => "foobar",
             db_username => "foo",
             db_password => "bar",
             recursor => true,
+            recursor_use_yaml => false,  # <- force INI mode
+            authoritative_version => "4.9",
+            recursor_version => "5.0",
           }'
         end
 
@@ -39,7 +43,7 @@ describe 'powerdns::config' do
           let(:params) do
             {
               setting: 'foo',
-              value: 'bar'
+              value: 'bar',
             }
           end
 
@@ -53,22 +57,19 @@ describe 'powerdns::config' do
         end
 
         context 'powerdns::config with recursor type' do
-          let(:params) do
-            {
-              setting: 'foo',
-              value: 'bar',
-              type: 'recursor'
-            }
-          end
+          let(:params) { { setting: 'foo', value: 'bar', type: 'recursor' } }
 
-          it { is_expected.to contain_file_line(format('powerdns-config-foo-%{config}', config: recursor_config)) }
+          it do
+            # Only assert in INI mode
+            is_expected.to contain_file_line("powerdns-config-foo-#{recursor_config}") unless catalogue.resource('Class', 'Powerdns')[:recursor_use_yaml]
+          end
         end
 
         context 'powerdns::config with integers' do
           let(:params) do
             {
               setting: 'local-port',
-              value: 54
+              value: 54,
             }
           end
 
@@ -79,7 +80,7 @@ describe 'powerdns::config' do
         context 'powerdns::config with empty value for gmysql-dnssec' do
           let(:params) do
             {
-              setting: 'gmysql-dnssec'
+              setting: 'gmysql-dnssec',
             }
           end
 
@@ -89,7 +90,7 @@ describe 'powerdns::config' do
         context 'powerdns::config with empty value for only-notify' do
           let(:params) do
             {
-              setting: 'only-notify'
+              setting: 'only-notify',
             }
           end
 
@@ -99,7 +100,7 @@ describe 'powerdns::config' do
         context 'powerdns::config with empty value' do
           let(:params) do
             {
-              setting: 'empty'
+              setting: 'empty',
             }
           end
 
@@ -112,7 +113,7 @@ describe 'powerdns::config' do
           let(:params) do
             {
               ensure: 'absent',
-              setting: 'foo'
+              setting: 'foo',
             }
           end
 
@@ -125,13 +126,13 @@ describe 'powerdns::config' do
             {
               setting: 'foo',
               value: 'bar',
-              type: 'something'
+              type: 'something',
             }
           end
 
           it {
             is_expected.to raise_error(
-              %r{expects a match for Enum\['authoritative', 'recursor'\], got}
+              %r{expects a match for Enum\['authoritative', 'recursor'\], got},
             )
           }
         end
@@ -141,7 +142,7 @@ describe 'powerdns::config' do
             {
               setting: 'webserver',
               value: true,
-              type: 'recursor'
+              type: 'recursor',
             }
           end
 
@@ -155,7 +156,7 @@ describe 'powerdns::config' do
             {
               setting: 'webserver-password',
               value: sensitive('S3cr3t'),
-              type: 'recursor'
+              type: 'recursor',
             }
           end
 
