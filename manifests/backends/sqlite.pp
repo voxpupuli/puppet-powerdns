@@ -34,7 +34,7 @@ class powerdns::backends::sqlite (
   if $powerdns::backend_create_tables {
     file { dirname($powerdns::db_file):
       ensure  => directory,
-      mode    => '0775',
+      mode    => '0664',
       owner   => $powerdns::authoritative_file_owner,
       group   => $powerdns::authoritative_file_group,
       require => Package[$powerdns::authoritative_package_name],

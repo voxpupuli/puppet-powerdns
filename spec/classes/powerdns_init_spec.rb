@@ -299,7 +299,7 @@ describe 'powerdns', type: :class do
               'ensure' => 'directory',
               'owner' => 'root',
               'group' => 'pdns',
-              'mode' => '0775',
+              'mode' => '0664',
             )
           end
 
