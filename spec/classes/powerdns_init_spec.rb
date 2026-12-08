@@ -21,7 +21,7 @@ describe 'powerdns', type: :class do
           authoritative_config = '/etc/pdns/pdns.conf'
           mysql_schema_file = '/usr/share/doc/pdns-backend-mysql/schema.mysql.sql'
           pgsql_schema_file = '/usr/share/doc/pdns-backend-postgresql/schema.pgsql.sql'
-          sqlite_schema_file = '/usr/share/doc/pdns-backend-sqlite/schema.sqlite.sql'
+          sqlite_schema_file = '/usr/share/doc/pdns-backend-sqlite/schema.sqlite3.sql'
           pgsql_backend_package_name = 'pdns-backend-postgresql'
           sqlite_backend_package_name = 'pdns-backend-sqlite'
           sqlite_binary_package_name = 'sqlite'
