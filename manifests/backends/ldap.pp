@@ -56,7 +56,7 @@ class powerdns::backends::ldap (
   if $powerdns::ldap_backend_package_name {
     # set up the powerdns backend
     package { $powerdns::ldap_backend_package_name:
-      ensure  => $powerdns::authoritative_package_ensure,
+      ensure  => $powerdns::authoritative_additional_packages_ensure,
       before  => Service['pdns'],
       require => Package[$powerdns::authoritative_package_name],
     }

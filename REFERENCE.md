@@ -122,7 +122,9 @@ Name of the authoritative server package
 
 Data type: `String[1]`
 
-Authoritative server ensure property
+Authoritative server ensure property. Backend and SQLite packages use
+`present`, `latest` or `absent` from this value, and `installed` otherwise,
+because their versions are independent of the authoritative server version.
 
 Default value: `'installed'`
 
