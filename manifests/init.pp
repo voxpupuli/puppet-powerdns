@@ -3,7 +3,9 @@
 # @param authoritative_package_name
 #   Name of the authoritative server package
 # @param authoritative_package_ensure
-#   Authoritative server ensure property
+#   Authoritative server ensure property. Backend and SQLite packages use
+#   `present`, `latest` or `absent` from this value, and `installed` otherwise,
+#   because their versions are independent of the authoritative server version.
 # @param authoritative_extra_packages
 #   Extra packages to install with the authoritative server
 # @param authoritative_extra_packages_ensure
@@ -189,6 +191,15 @@ class powerdns (
   String[1] $authoritative_file_owner = 'root',
   String[1] $authoritative_file_group = $authoritative_group,
 ) {
+  # Backend and SQLite packages have versions independent of the authoritative
+  # server, so they must not inherit a pinned version.
+  $authoritative_additional_packages_ensure = $authoritative_package_ensure ? {
+    'present' => 'present',
+    'latest'  => 'latest',
+    'absent'  => 'absent',
+    default   => 'installed',
+  }
+
   # Do some additional checks. In certain cases, some parameters are no longer optional.
   if $authoritative {
     if $require_db_password and !($powerdns::backend in ['bind', 'ldap', 'sqlite', 'lmdb']) {

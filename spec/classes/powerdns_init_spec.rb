@@ -315,6 +315,42 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_file_line(format('powerdns-config-gsqlite3-database-%{config}', config: authoritative_config)) }
         end
 
+        context 'powerdns class with sqlite backend and a custom authoritative package version' do
+          let(:params) do
+            {
+              db_file: '/var/lib/powerdns/db.sqlite3',
+              backend: 'sqlite',
+              authoritative_package_ensure: '5.0.6',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_package(authoritative_package_name).with('ensure' => '5.0.6') }
+
+          if facts[:os]['name'] != 'Archlinux'
+            it { is_expected.to contain_package(sqlite_backend_package_name).with('ensure' => 'installed') }
+            it { is_expected.to contain_package(sqlite_binary_package_name).with('ensure' => 'installed') }
+          end
+        end
+
+        %w[present latest absent].each do |package_ensure|
+          context "powerdns class with authoritative_package_ensure set to #{package_ensure}" do
+            let(:params) do
+              {
+                db_root_password: 'foobar',
+                db_username: 'foo',
+                db_password: 'bar',
+                backend: 'mysql',
+                authoritative_package_ensure: package_ensure,
+              }
+            end
+
+            it { is_expected.to contain_package(authoritative_package_name).with('ensure' => package_ensure) }
+
+            it { is_expected.to contain_package('pdns-backend-mysql').with('ensure' => package_ensure) } if facts[:os]['name'] != 'Archlinux'
+          end
+        end
+
         context 'powerdns class with bind backend' do
           let(:params) do
             {
