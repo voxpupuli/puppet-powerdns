@@ -4,23 +4,41 @@ All notable changes to this project will be documented in this file.
 Each new release typically also includes the latest modulesync defaults.
 These should not affect the functionality of the module.
 
-## [v6.1.0](https://github.com/voxpupuli/puppet-powerdns/tree/v6.1.0) (2026-07-08)
+## [v7.0.0](https://github.com/voxpupuli/puppet-powerdns/tree/v7.0.0) (2026-12-08)
 
-[Full Changelog](https://github.com/voxpupuli/puppet-powerdns/compare/v6.0.0...v6.1.0)
+[Full Changelog](https://github.com/voxpupuli/puppet-powerdns/compare/v6.0.0...v7.0.0)
+
+**Breaking changes:**
+
+- Add support for YAML config [\#234](https://github.com/voxpupuli/puppet-powerdns/pull/234) ([deric](https://github.com/deric))
 
 **Implemented enhancements:**
 
+- Update dependency puppetlabs/mysql to v18 [\#255](https://github.com/voxpupuli/puppet-powerdns/pull/255) ([pccibot](https://github.com/pccibot))
+- puppetlabs/mysql: Allow 17.x & puppet/epel: Allow 6.x [\#253](https://github.com/voxpupuli/puppet-powerdns/pull/253) ([bastelfreak](https://github.com/bastelfreak))
+- puppetlabs/stdlib: Allow 10.x [\#252](https://github.com/voxpupuli/puppet-powerdns/pull/252) ([bastelfreak](https://github.com/bastelfreak))
+- Update requirements to allow OpenVox 9 [\#248](https://github.com/voxpupuli/puppet-powerdns/pull/248) ([sebastianrakel](https://github.com/sebastianrakel))
+- Replace deprecated `create_resources()` with native puppet [\#236](https://github.com/voxpupuli/puppet-powerdns/pull/236) ([bastelfreak](https://github.com/bastelfreak))
 - Allow puppetlabs/apt 11.x [\#233](https://github.com/voxpupuli/puppet-powerdns/pull/233) ([deric](https://github.com/deric))
 
 **Fixed bugs:**
 
+- Fix SQLite schema file path on RedHat [\#258](https://github.com/voxpupuli/puppet-powerdns/pull/258) ([saz](https://github.com/saz))
+- Do not inherit pinned authoritative version for additional packages [\#257](https://github.com/voxpupuli/puppet-powerdns/pull/257) ([saz](https://github.com/saz))
+- Fix/sqlite permissions [\#256](https://github.com/voxpupuli/puppet-powerdns/pull/256) ([saz](https://github.com/saz))
 - fix error messages in types stating wrong field name [\#238](https://github.com/voxpupuli/puppet-powerdns/pull/238) ([trefzer](https://github.com/trefzer))
 - set proper permissions on config files, fixes \#221 [\#223](https://github.com/voxpupuli/puppet-powerdns/pull/223) ([saz](https://github.com/saz))
 
 **Closed issues:**
 
+- Wrong permissions for sqlite [\#251](https://github.com/voxpupuli/puppet-powerdns/issues/251)
+- Wrong SQLite schema file path for RedHat [\#250](https://github.com/voxpupuli/puppet-powerdns/issues/250)
+- SQLite install fails with custom authoritative server version [\#249](https://github.com/voxpupuli/puppet-powerdns/issues/249)
+- repo signing key expired for Ubuntu [\#244](https://github.com/voxpupuli/puppet-powerdns/issues/244)
+- powerdns-sqlite3-create-tables fail on Rocky9 [\#242](https://github.com/voxpupuli/puppet-powerdns/issues/242)
 - support for powerdns auth versions 5.x [\#230](https://github.com/voxpupuli/puppet-powerdns/issues/230)
 - Wrong permissions of recursor.conf prevents start [\#221](https://github.com/voxpupuli/puppet-powerdns/issues/221)
+- New config format [\#172](https://github.com/voxpupuli/puppet-powerdns/issues/172)
 
 **Merged pull requests:**
 
