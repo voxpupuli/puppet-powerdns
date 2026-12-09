@@ -1,7 +1,7 @@
 {
-  "name": "voxpupuli-powerdns",
+  "name": "puppet-powerdns",
   "version": "7.0.0",
-  "author": "voxpupuli",
+  "author": "Vox Pupuli",
   "summary": "A module to install and configure PowerDNS 4.x authoritative server and recursor",
   "license": "Apache-2.0",
   "source": "https://github.com/voxpupuli/puppet-powerdns",
