@@ -595,6 +595,12 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_service('pdns-recursor').with('enable' => 'true') }
           it { is_expected.to contain_service('pdns-recursor').with('name' => recursor_service_name) }
           it { is_expected.to contain_service('pdns-recursor').that_requires(format('Package[%{package}]', package: recursor_package_name)) }
+
+          if facts[:os]['name'] == 'Debian' && facts[:os]['release']['major'] == '13'
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{trixie-rec-54}) }
+            it { is_expected.to contain_file("#{recursor_dir}/recursor.conf").with_content(%r{^recursor:}) }
+            it { is_expected.to contain_file("#{recursor_dir}/recursor.d").with_ensure('directory') }
+          end
         end
 
         # Test errors
