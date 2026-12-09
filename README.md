@@ -60,8 +60,10 @@ The recursor configuration format is selected automatically from
 
 The format can be forced with `powerdns::recursor_use_yaml` (`undef` by default
 selects it by version, `true` forces YAML, `false` forces INI). This is only
-useful for Recursor `5.0` and `5.1`, which support both formats. Older versions
-only support INI and `5.2` and newer require YAML.
+useful for Recursor `5.1`, which supports both formats. Recursor `5.0` supports
+YAML only in a `recursor.yml` file, so `powerdns::recursor_config` has to be
+set to a `.yml` path there. Older versions only support INI and `5.2` and newer
+require YAML.
 
 With the YAML format settings are passed as a nested hash:
 
