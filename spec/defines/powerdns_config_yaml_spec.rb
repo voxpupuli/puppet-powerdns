@@ -4,7 +4,7 @@ require 'spec_helper'
 
 describe 'powerdns::config', type: :define do
   on_supported_os.each do |os, facts|
-    context "on #{os} with recursor_use_yaml => true" do
+    context "on #{os} with recursor 5.4 (YAML format)" do
       let(:facts) { facts.merge(root_home: '/root') }
       let(:pre_condition) do
         <<-PUPPET
@@ -12,8 +12,7 @@ describe 'powerdns::config', type: :define do
           authoritative         => true,
           recursor              => true,
           authoritative_version => '5.0',
-          recursor_version      => '5.3',
-          recursor_use_yaml     => true,
+          recursor_version      => '5.4',
           db_root_password      => 'rootpass',
           db_username           => 'pdns',
           db_password           => 'secret',

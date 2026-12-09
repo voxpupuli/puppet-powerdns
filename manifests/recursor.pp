@@ -1,9 +1,11 @@
 # @summary powerdns recursor
 #
 # @param forward_zones
-#   Hash containing zone => dns servers pairs
+#   Forward zones. With the YAML configuration format a list of zone entries is
+#   expected, the legacy INI format uses a hash of zone => dns servers pairs.
 # @param config recursor config (will be converted to YAML)
-#   when powerdns::recursor_use_yaml is set to `true`
+#   when the YAML configuration format is used (default for recursor `5.2`
+#   and newer)
 # @see https://doc.powerdns.com/recursor/yamlsettings.html
 # @param forward_zones_file filename (without extension)
 # @param include Key as filename and its contents as value
@@ -19,7 +21,7 @@ class powerdns::recursor (
     ensure => $powerdns::recursor_package_ensure,
   }
 
-  if $powerdns::recursor_use_yaml {
+  if $powerdns::recursor_use_yaml_real {
     $zone_config = "${powerdns::recursor_configdir}/${forward_zones_file}.yml"
     ## Use New YAML based configuration
     $forward_block = empty($forward_zones) ? {
