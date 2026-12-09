@@ -24,7 +24,6 @@ describe 'powerdns::config' do
             db_username => "foo",
             db_password => "bar",
             recursor => true,
-            recursor_use_yaml => false,  # <- force INI mode
             authoritative_version => "4.9",
             recursor_version => "5.0",
           }'
@@ -60,8 +59,8 @@ describe 'powerdns::config' do
           let(:params) { { setting: 'foo', value: 'bar', type: 'recursor' } }
 
           it do
-            # Only assert in INI mode
-            is_expected.to contain_file_line("powerdns-config-foo-#{recursor_config}") unless catalogue.resource('Class', 'Powerdns')[:recursor_use_yaml]
+            # The legacy INI format is used for recursor 5.0
+            is_expected.to contain_file_line("powerdns-config-foo-#{recursor_config}")
           end
         end
 

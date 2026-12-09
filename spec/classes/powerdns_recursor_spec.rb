@@ -12,7 +12,6 @@ describe 'powerdns::recursor' do
               db_root_password => 'foobar',
               db_username => 'foo',
               db_password => 'bar',
-              recursor_use_yaml => true,
             }
           EOS
         end

@@ -70,6 +70,7 @@ The following parameters are available in the `powerdns` class:
 * [`recursor_file_owner`](#-powerdns--recursor_file_owner)
 * [`recursor_file_group`](#-powerdns--recursor_file_group)
 * [`recursor_version`](#-powerdns--recursor_version)
+* [`recursor_use_yaml`](#-powerdns--recursor_use_yaml)
 * [`sqlite_package_name`](#-powerdns--sqlite_package_name)
 * [`mysql_backend_package_name`](#-powerdns--mysql_backend_package_name)
 * [`ldap_backend_package_name`](#-powerdns--ldap_backend_package_name)
@@ -108,7 +109,6 @@ The following parameters are available in the `powerdns` class:
 * [`authoritative_group`](#-powerdns--authoritative_group)
 * [`authoritative_file_owner`](#-powerdns--authoritative_file_owner)
 * [`authoritative_file_group`](#-powerdns--authoritative_file_group)
-* [`recursor_use_yaml`](#-powerdns--recursor_use_yaml)
 * [`recursor_local_config_file`](#-powerdns--recursor_local_config_file)
 * [`recursor_local_config`](#-powerdns--recursor_local_config)
 
@@ -261,9 +261,23 @@ Default value: `'%{lookup('powerdns::recursor_group')}'`
 
 Data type: `Pattern[/[4,5]\.[0-9]+/]`
 
-Recursor version
+Recursor version. Recursor versions `5.2` and newer use the YAML
+configuration format, older versions use the legacy INI format.
 
-Default value: `'5.0'`
+Default value: `'5.4'`
+
+##### <a name="-powerdns--recursor_use_yaml"></a>`recursor_use_yaml`
+
+Data type: `Optional[Boolean]`
+
+Force the recursor configuration format. Defaults to `undef`, which uses
+YAML for recursor `5.2` and newer and the legacy INI format for older
+versions. Set to `false` to force INI (only supported by Recursor versions
+older than `5.2`) or `true` to force YAML on `5.1`. Recursor `5.0` only
+reads YAML from `recursor.yml`, so set `powerdns::recursor_config` to a
+`.yml` path there.
+
+Default value: `undef`
 
 ##### <a name="-powerdns--sqlite_package_name"></a>`sqlite_package_name`
 
@@ -569,14 +583,6 @@ Group of authoritative config files
 
 Default value: `$authoritative_group`
 
-##### <a name="-powerdns--recursor_use_yaml"></a>`recursor_use_yaml`
-
-Data type: `Boolean`
-
-
-
-Default value: `false`
-
 ##### <a name="-powerdns--recursor_local_config_file"></a>`recursor_local_config_file`
 
 Data type: `Optional[Stdlib::Absolutepath]`
@@ -642,7 +648,8 @@ The following parameters are available in the `powerdns::recursor` class:
 
 Data type: `Optional[Variant[Hash,Tuple]]`
 
-Hash containing zone => dns servers pairs
+Forward zones. With the YAML configuration format a list of zone entries is
+expected, the legacy INI format uses a hash of zone => dns servers pairs.
 
 Default value: `$powerdns::forward_zones`
 
@@ -651,7 +658,8 @@ Default value: `$powerdns::forward_zones`
 Data type: `Hash`
 
 recursor config (will be converted to YAML)
-when powerdns::recursor_use_yaml is set to `true`
+when the YAML configuration format is used (default for recursor `5.2`
+and newer)
 
 Default value: `{}`
 

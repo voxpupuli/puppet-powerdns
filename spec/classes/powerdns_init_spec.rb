@@ -116,7 +116,7 @@ describe 'powerdns', type: :class do
             it { is_expected.to contain_yumrepo('powerdns') }
             it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-49') }
             it { is_expected.to contain_yumrepo('powerdns-recursor') }
-            it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-50') }
+            it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-54') }
           end
           case facts[:os]['family']
           when 'Debian'
@@ -674,8 +674,7 @@ describe 'powerdns', type: :class do
             {
               recursor: true,
               authoritative: false,
-              recursor_version: '5.3',
-              recursor_use_yaml: true,
+              recursor_version: '5.4',
               forward_zones: [
                 {
                   'zone'       => 'example.com',
@@ -761,7 +760,7 @@ describe 'powerdns', type: :class do
               db_username: 'foo',
               db_password: 'bar',
               authoritative_version: '5.0',
-              recursor_version: '5.3',
+              recursor_version: '5.4',
             }
           end
 
@@ -774,11 +773,11 @@ describe 'powerdns', type: :class do
 
             it {
               is_expected.to contain_yumrepo('powerdns-recursor')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-53')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-54')
             }
           when 'Debian'
             it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-50}) }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-53}) }
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-54}) }
           end
 
           it { is_expected.to contain_package(authoritative_package_name).with('ensure' => 'installed') }
@@ -812,6 +811,33 @@ describe 'powerdns', type: :class do
             is_expected.to contain_file("#{recursor_dir}/forward_zones.conf")
               .with_content(%r{^example.com=1.1.1.1})
           }
+        end
+
+        context 'powerdns class with recursor 5.1 (legacy config format)' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.1',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.not_to contain_file("#{recursor_dir}/recursor.d") }
+        end
+
+        context 'powerdns class with recursor 5.4 and the legacy config format forced' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.4',
+              recursor_use_yaml: false,
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.not_to contain_file("#{recursor_dir}/recursor.d") }
         end
       end
     end

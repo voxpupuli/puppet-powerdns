@@ -17,6 +17,8 @@ describe 'powerdns class' do
     it 'works idempotently with no errors' do
       pp = <<-PUPPET
       class { 'powerdns':
+        authoritative => true,
+        recursor => false,
         db_password => 's0m4r4nd0mp4ssw0rd',
         db_root_password => 'v3rys3c4r3',
       }

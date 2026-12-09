@@ -32,29 +32,42 @@ powerdns::config { 'authoritative-local-address':
   setting => 'local-address',
   value   => '127.0.0.1',
 }
-powerdns::config { 'recursor-local-address':
-  type    => 'recursor',
-  setting => 'local-address',
-  value   => '127.0.0.2',
-}
 class { 'powerdns':
   db_password      => 's0m4r4nd0mp4ssw0rd',
   db_root_password => 'v3rys3c4r3',
   recursor         => true,
 }
 ```
-### YAML config format
 
-Starting from Recursor `5.0` YAML syntax is supported. From release `5.2` `recursor.conf` file is parsed as YAML, unless `--enable-old-settings` flag is provided. The old configuration can be converted:
+The recursor settings use the format described below, so its listen address is
+configured as a YAML setting (for example in Hiera):
 
-```
-$ rec_control show-yaml path/to/recursor.conf
-```
-
-For detailed changes in syntax see [the official documentation](https://doc.powerdns.com/recursor/appendices/yamlconversion.html).
 ```yaml
-powerdns::recursor_version: '5.3'
-powerdns::recursor_use_yaml: true
+powerdns::recursor::config:
+  incoming:
+    listen:
+      - 127.0.0.2:53
+```
+
+### Recursor configuration format
+
+The recursor configuration format is selected automatically from
+`powerdns::recursor_version` (default: `5.4`):
+
+* Recursor `5.2` and newer use the YAML format.
+* Recursor versions older than `5.2` use the legacy INI format. These versions
+  are end-of-life upstream.
+
+The format can be forced with `powerdns::recursor_use_yaml` (`undef` by default
+selects it by version, `true` forces YAML, `false` forces INI). This is only
+useful for Recursor `5.1`, which supports both formats. Recursor `5.0` supports
+YAML only in a `recursor.yml` file, so `powerdns::recursor_config` has to be
+set to a `.yml` path there. Older versions only support INI and `5.2` and newer
+require YAML.
+
+With the YAML format settings are passed as a nested hash:
+
+```yaml
 powerdns::recursor::config:
   dnssec:
     validation: 'off'
@@ -66,6 +79,26 @@ powerdns::recursor::config:
       - 0.0.0.0:53
 ```
 
+For Recursor versions older than `5.2` the legacy INI format is used and
+settings are passed as `powerdns::config` resources (via Hiera through
+`powerdns::recursor::config`):
+
+```yaml
+powerdns::recursor_version: '5.1'
+powerdns::recursor::config:
+  local-address-recursor:
+    setting: 'local-address'
+    value: '127.0.0.2'
+```
+
+An existing INI configuration can be converted with:
+
+```
+$ rec_control show-yaml path/to/recursor.conf
+```
+
+For detailed changes in syntax see [the official documentation](https://doc.powerdns.com/recursor/appendices/yamlconversion.html).
+
 
 ### Recursor forward zones
 
@@ -75,7 +108,24 @@ Multiple forward zones can be configured using `powerdns::forward_zones`.
 include powerdns::recursor
 ```
 
-The configuration will be serialized into `forward-zones-file` config file.
+The configuration will be serialized into the `forward_zones_file` config file.
+
+With the YAML format (default) a list of zone entries is expected:
+
+```yaml
+powerdns::forward_zones:
+  - zone: example.com
+    forwarders:
+      - 10.0.0.1
+  - zone: '.'
+    forwarders:
+      - 1.1.1.1
+      - 8.8.8.8
+      - 8.8.4.4
+    recurse: true
+```
+
+For the legacy INI format the hash form is used:
 
 ```yaml
 powerdns::forward_zones:
@@ -222,9 +272,10 @@ remove all autoprimaries that are not present in the puppet manifest.
 
 ### Manage settings
 
-All PowerDNS settings can be managed with `powerdns::config`. Depending on the
-backend we will set a few configuration settings by default. All other
-variables can be changed as follows:
+Authoritative server settings, and recursor settings when using the legacy INI
+format, can be managed with `powerdns::config`. Depending on the backend we will
+set a few configuration settings by default. All other variables can be changed
+as follows:
 
 ```puppet
 powerdns::config { 'api':
@@ -237,8 +288,8 @@ powerdns::config { 'api':
 
 ### Hiera
 
-This module supports Hiera and uses create_resources to configure PowerDNS
-if you want to. An example can be found below:
+This module supports Hiera and looks up configuration data. An example can be
+found below:
 
 ```puppet
 powerdns::db_root_password: 's0m4r4nd0mp4ssw0rd'
@@ -259,10 +310,12 @@ powerdns::auth::config:
 
 #### Prevent duplicate declaration
 
-In this example we configure `local-address` to `127.0.0.1`. If you also
-run a recursor on the same server and you would like to configure
-`local-address` via Hiera you need to set `setting` and change the name of
-the parameter in Hiera to a unique value.
+`powerdns::auth::config` and `powerdns::recursor::config` in the legacy INI
+format both create `powerdns::config` resources. In this example we configure
+`local-address` to `127.0.0.1`. If you also run a recursor with the legacy INI
+format on the same server and you would like to configure `local-address` too,
+you need to set `setting` and change the name of the parameter in Hiera to a
+unique value.
 
 For example:
 
@@ -277,9 +330,18 @@ powerdns::recursor::config:
     value: '127.0.0.2'
 ```
 
-If you have other settings that share the same name between the recursor and
-authoritative server you would have to use the same approach to prevent
-duplicate declaration errors.
+With the YAML format the recursor configuration is a plain hash and does not
+create resources, so no unique keys are required:
+
+```yaml
+powerdns::recursor::config:
+  incoming:
+    listen:
+      - 127.0.0.2:53
+```
+
+For the legacy format the same approach applies to any other setting that is
+shared between the recursor and the authoritative server.
 
 ## Development
 
