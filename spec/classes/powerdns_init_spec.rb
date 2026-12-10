@@ -601,6 +601,11 @@ describe 'powerdns', type: :class do
             it { is_expected.to contain_file("#{recursor_dir}/recursor.conf").with_content(%r{^recursor:}) }
             it { is_expected.to contain_file("#{recursor_dir}/recursor.d").with_ensure('directory') }
           end
+
+          if facts[:os]['name'] == 'Ubuntu' && facts[:os]['release']['major'] == '26.04'
+            it { is_expected.to contain_apt__source('powerdns').with_release(%r{resolute-auth-51}) }
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{resolute-rec-54}) }
+          end
         end
 
         # Test errors
