@@ -54,16 +54,17 @@ powerdns::recursor::config:
 The recursor configuration format is selected automatically from
 `powerdns::recursor_version` (default: `5.4`):
 
-* Recursor `5.2` and newer use the YAML format.
+* Recursor `5.2` and newer use the YAML format by default.
 * Recursor versions older than `5.2` use the legacy INI format. These versions
   are end-of-life upstream.
 
 The format can be forced with `powerdns::recursor_use_yaml` (`undef` by default
-selects it by version, `true` forces YAML, `false` forces INI). This is only
-useful for Recursor `5.1`, which supports both formats. Recursor `5.0` supports
-YAML only in a `recursor.yml` file, so `powerdns::recursor_config` has to be
-set to a `.yml` path there. Older versions only support INI and `5.2` and newer
-require YAML.
+selects it by version, `true` forces YAML, `false` forces INI). Forcing INI on
+Recursor `5.2` and newer adds `--enable-old-settings` to the systemd service,
+because these versions require the flag to parse the legacy configuration.
+Recursor `5.1` supports both formats natively. Recursor `5.0` supports YAML only
+in a `recursor.yml` file, so `powerdns::recursor_config` has to be set to a
+`.yml` path there. Older versions only support INI.
 
 With the YAML format settings are passed as a nested hash:
 
@@ -79,9 +80,8 @@ powerdns::recursor::config:
       - 0.0.0.0:53
 ```
 
-For Recursor versions older than `5.2` the legacy INI format is used and
-settings are passed as `powerdns::config` resources (via Hiera through
-`powerdns::recursor::config`):
+For the legacy INI format settings are passed as `powerdns::config` resources
+(via Hiera through `powerdns::recursor::config`):
 
 ```yaml
 powerdns::recursor_version: '5.1'

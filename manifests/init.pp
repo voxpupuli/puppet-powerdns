@@ -51,10 +51,11 @@
 # @param recursor_use_yaml
 #   Force the recursor configuration format. Defaults to `undef`, which uses
 #   YAML for recursor `5.2` and newer and the legacy INI format for older
-#   versions. Set to `false` to force INI (only supported by Recursor versions
-#   older than `5.2`) or `true` to force YAML on `5.1`. Recursor `5.0` only
-#   reads YAML from `recursor.yml`, so set `powerdns::recursor_config` to a
-#   `.yml` path there.
+#   versions. Set to `false` to force INI. On recursor `5.2` and newer the
+#   module then adds `--enable-old-settings` to the service, which is required
+#   to parse the legacy configuration. Set to `true` to force YAML on `5.1`.
+#   Recursor `5.0` only reads YAML from `recursor.yml`, so set
+#   `powerdns::recursor_config` to a `.yml` path there.
 # @param sqlite_package_name
 #   SQLite package name to install, if required
 # @param mysql_backend_package_name
@@ -252,6 +253,10 @@ class powerdns (
     true  => versioncmp($recursor_version, '5.2') >= 0,
     false => $recursor_use_yaml,
   }
+
+  # Recursor >= 5.2 requires --enable-old-settings to parse the legacy INI
+  # configuration.
+  $recursor_enable_old_settings = !$recursor_use_yaml_real and versioncmp($recursor_version, '5.2') >= 0
 
   if $recursor {
     contain powerdns::recursor

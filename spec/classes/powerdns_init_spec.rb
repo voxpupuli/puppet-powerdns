@@ -587,6 +587,7 @@ describe 'powerdns', type: :class do
           end
 
           it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_systemd__dropin_file('99-powerdns-enable-old-settings.conf').with_ensure('absent') }
 
           # Check the authoritative server
           it { is_expected.to contain_class('powerdns::recursor') }
@@ -806,6 +807,7 @@ describe 'powerdns', type: :class do
 
           it { is_expected.to compile.with_all_deps }
           it { is_expected.not_to contain_file("#{recursor_dir}/recursor.d") }
+          it { is_expected.to contain_systemd__dropin_file('99-powerdns-enable-old-settings.conf').with_ensure('absent') }
         end
 
         context 'powerdns class with recursor 5.4 and the legacy config format forced' do
@@ -820,6 +822,23 @@ describe 'powerdns', type: :class do
 
           it { is_expected.to compile.with_all_deps }
           it { is_expected.not_to contain_file("#{recursor_dir}/recursor.d") }
+          it { is_expected.to contain_systemd__dropin_file('99-powerdns-enable-old-settings.conf').with_ensure('present') }
+          it { is_expected.to contain_systemd__dropin_file('99-powerdns-enable-old-settings.conf').with_unit("#{recursor_service_name}.service") }
+          it { is_expected.to contain_systemd__dropin_file('99-powerdns-enable-old-settings.conf').with_content(%r{--enable-old-settings}) }
+        end
+
+        context 'powerdns class with recursor 5.2 and the legacy config format forced' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.2',
+              recursor_use_yaml: false,
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_systemd__dropin_file('99-powerdns-enable-old-settings.conf').with_ensure('present') }
         end
       end
     end

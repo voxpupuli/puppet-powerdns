@@ -272,10 +272,11 @@ Data type: `Optional[Boolean]`
 
 Force the recursor configuration format. Defaults to `undef`, which uses
 YAML for recursor `5.2` and newer and the legacy INI format for older
-versions. Set to `false` to force INI (only supported by Recursor versions
-older than `5.2`) or `true` to force YAML on `5.1`. Recursor `5.0` only
-reads YAML from `recursor.yml`, so set `powerdns::recursor_config` to a
-`.yml` path there.
+versions. Set to `false` to force INI. On recursor `5.2` and newer the
+module then adds `--enable-old-settings` to the service, which is required
+to parse the legacy configuration. Set to `true` to force YAML on `5.1`.
+Recursor `5.0` only reads YAML from `recursor.yml`, so set
+`powerdns::recursor_config` to a `.yml` path there.
 
 Default value: `undef`
 

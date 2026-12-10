@@ -102,4 +102,22 @@ class powerdns::recursor (
     enable  => true,
     require => Package[$powerdns::recursor_package_name],
   }
+
+  if $facts['service_provider'] == 'systemd' {
+    if $powerdns::recursor_enable_old_settings {
+      $old_settings_ensure  = 'present'
+      $old_settings_content = template('powerdns/enable-old-settings.conf.erb')
+    } else {
+      $old_settings_ensure  = 'absent'
+      $old_settings_content = undef
+    }
+
+    systemd::dropin_file { '99-powerdns-enable-old-settings.conf':
+      ensure  => $old_settings_ensure,
+      unit    => "${powerdns::recursor_service_name}.service",
+      content => $old_settings_content,
+    }
+  } elsif $powerdns::recursor_enable_old_settings {
+    warning('The recursor requires --enable-old-settings to parse the legacy INI configuration, but only systemd is supported')
+  }
 }

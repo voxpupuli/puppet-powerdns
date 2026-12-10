@@ -27,6 +27,10 @@
     {
       "name": "puppet/epel",
       "version_requirement": ">=1.0.0 < 7.0.0"
+    },
+    {
+      "name": "puppet/systemd",
+      "version_requirement": ">= 9.0.0 < 12.0.0"
     }
   ],
   "operatingsystem_support": [
