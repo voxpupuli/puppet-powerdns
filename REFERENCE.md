@@ -166,7 +166,7 @@ Data type: `Pattern[/[45]\.[0-9]+/]`
 
 Authoritative server version
 
-Default value: `'4.9'`
+Default value: `'5.1'`
 
 ##### <a name="-powerdns--db_file"></a>`db_file`
 

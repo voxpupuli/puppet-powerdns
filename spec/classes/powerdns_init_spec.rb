@@ -114,7 +114,7 @@ describe 'powerdns', type: :class do
           case facts[:os]['family']
           when 'RedHat'
             it { is_expected.to contain_yumrepo('powerdns') }
-            it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-49') }
+            it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-51') }
             it { is_expected.to contain_yumrepo('powerdns-recursor') }
             it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-54') }
           end
