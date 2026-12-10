@@ -61,7 +61,8 @@
     {
       "operatingsystem": "Ubuntu",
       "operatingsystemrelease": [
-        "24.04"
+        "24.04",
+        "26.04"
       ]
     }
   ],
