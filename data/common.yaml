@@ -4,7 +4,7 @@ lookup_options:
     merge: deep
 powerdns::authoritative_package_ensure: installed
 powerdns::authoritative_extra_packages_ensure: installed
-powerdns::authoritative_version: '4.9'
+powerdns::authoritative_version: '5.1'
 powerdns::recursor_package_ensure: installed
 powerdns::recursor_version: '5.4'
 powerdns::recursor_user: pdns
