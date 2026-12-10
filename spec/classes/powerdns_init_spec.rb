@@ -187,8 +187,8 @@ describe 'powerdns', type: :class do
               db_root_password: 'foobar',
               db_username: 'foo',
               db_password: 'bar',
-              recursor_version: '4.0',
-              authoritative_version: '4.0',
+              recursor_version: '5.3',
+              authoritative_version: '5.1',
             }
           end
 
@@ -196,11 +196,11 @@ describe 'powerdns', type: :class do
 
           case facts[:os]['family']
           when 'RedHat'
-            it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-40') }
-            it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-40') }
+            it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-51') }
+            it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-53') }
           when 'Debian'
-            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-40}) }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-40}) }
+            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-51}) }
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-53}) }
           end
         end
 
@@ -649,14 +649,14 @@ describe 'powerdns', type: :class do
           it { is_expected.not_to compile }
         end
 
-        context 'powerdns version 4.7' do
+        context 'powerdns version 5.1' do
           let(:params) do
             {
               db_root_password: 'foobar',
               db_username: 'foo',
               db_password: 'bar',
-              authoritative_version: '4.7',
-              recursor_version: '4.7',
+              authoritative_version: '5.1',
+              recursor_version: '5.1',
             }
           end
 
@@ -664,16 +664,16 @@ describe 'powerdns', type: :class do
           when 'RedHat'
             it {
               is_expected.to contain_yumrepo('powerdns')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-47')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-51')
             }
 
             it {
               is_expected.to contain_yumrepo('powerdns-recursor')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-47')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-51')
             }
           when 'Debian'
-            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-47}) }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-47}) }
+            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-51}) }
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-51}) }
           end
 
           it { is_expected.to contain_package(authoritative_package_name).with('ensure' => 'installed') }
@@ -763,43 +763,14 @@ describe 'powerdns', type: :class do
           end
         end
 
-        # if not a yaml OS, test the old style forward zones
-        context 'powerdns version 5' do
-          let(:params) do
-            {
-              db_root_password: 'foobar',
-              db_username: 'foo',
-              db_password: 'bar',
-              authoritative_version: '5.0',
-              recursor_version: '5.4',
-            }
-          end
-
-          case facts[:os]['family']
-          when 'RedHat'
-            it {
-              is_expected.to contain_yumrepo('powerdns')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-50')
-            }
-
-            it {
-              is_expected.to contain_yumrepo('powerdns-recursor')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-54')
-            }
-          when 'Debian'
-            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-50}) }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-54}) }
-          end
-
-          it { is_expected.to contain_package(authoritative_package_name).with('ensure' => 'installed') }
-        end
-
+        # test the old style forward zones (legacy config format)
         context 'powerdns class with the recursor with forward zones' do
           let(:params) do
             {
               recursor: true,
               authoritative: false,
-              recursor_version: '4.9', # without yaml support
+              recursor_version: '5.1',
+              recursor_use_yaml: false,
               forward_zones: {
                 'example.com': '1.1.1.1',
                 '+.': '8.8.8.8',

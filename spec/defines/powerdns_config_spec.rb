@@ -24,8 +24,9 @@ describe 'powerdns::config' do
             db_username => "foo",
             db_password => "bar",
             recursor => true,
-            authoritative_version => "4.9",
-            recursor_version => "5.0",
+            authoritative_version => "5.1",
+            recursor_version => "5.1",
+            recursor_use_yaml => false,
           }'
         end
 
