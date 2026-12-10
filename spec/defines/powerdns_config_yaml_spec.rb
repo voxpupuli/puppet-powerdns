@@ -11,7 +11,7 @@ describe 'powerdns::config', type: :define do
         class { 'powerdns':
           authoritative         => true,
           recursor              => true,
-          authoritative_version => '5.0',
+          authoritative_version => '5.1',
           recursor_version      => '5.4',
           db_root_password      => 'rootpass',
           db_username           => 'pdns',
