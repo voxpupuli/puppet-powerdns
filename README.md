@@ -1,6 +1,6 @@
 # PowerDNS
 
-[![Build Status](https://github.com/voxpupuli/puppet-powerdns/workflows/CI/badge.svg)](https://github.com/voxpupuli/puppet-powerdns/actions) [![Puppet Forge](https://img.shields.io/puppetforge/v/voxpupuli/powerdns.svg?maxAge=2592000?style=plastic)](https://forge.puppet.com/voxpupuli/powerdns)
+[![Build Status](https://github.com/voxpupuli/puppet-powerdns/workflows/CI/badge.svg)](https://github.com/voxpupuli/puppet-powerdns/actions) [![Puppet Forge](https://img.shields.io/puppetforge/v/voxpupuli/powerdns.svg?maxAge=2592000&style=plastic)](https://forge.puppet.com/voxpupuli/powerdns)
 
 This module can be used to configure both the PowerDNS recursor and authoritative server.
 
@@ -21,10 +21,8 @@ class { 'powerdns':
 
 If you want to install both the recursor and the authoritative server on the
 same node it is recommended to have the services listen on their own IP
-address. The example below needs to be adjusted to use the ip addresses of your
+address. The example below needs to be adjusted to use the IP addresses of your
 server.
-
-This may fail the first time on Debian-based distro's.
 
 ```puppet
 powerdns::config { 'authoritative-local-address':
@@ -79,7 +77,7 @@ powerdns::recursor::config:
       - 0.0.0.0:53
 ```
 
-For Recursor versions older than `5.2` the legacy INI format is used and
+For Recursor versions older than `5.2`, the legacy INI format is used and
 settings are passed as `powerdns::config` resources (via Hiera through
 `powerdns::recursor::config`):
 
@@ -93,19 +91,21 @@ powerdns::recursor::config:
 
 An existing INI configuration can be converted with:
 
-```
+```console
 $ rec_control show-yaml path/to/recursor.conf
 ```
 
 For detailed changes in syntax see [the official documentation](https://doc.powerdns.com/recursor/appendices/yamlconversion.html).
-
 
 ### Recursor forward zones
 
 Multiple forward zones can be configured using `powerdns::forward_zones`.
 
 ```puppet
-include powerdns::recursor
+class { 'powerdns':
+  recursor      => true,
+  authoritative => false,
+}
 ```
 
 The configuration will be serialized into the `forward_zones_file` config file.
@@ -125,7 +125,7 @@ powerdns::forward_zones:
     recurse: true
 ```
 
-For the legacy INI format the hash form is used:
+For the legacy INI format, the hash form is used:
 
 ```yaml
 powerdns::forward_zones:
@@ -138,9 +138,9 @@ powerdns::forward_zones:
 ### Backends
 
 The default backend is MySQL. It also comes with support for PostgreSQL, Bind,
-LDAP, SQLite and lmdb.
+LDAP, SQLite and LMDB.
 
-If you don't specify the backend it assumes you will use MySQL.
+If you don't specify the backend, it assumes you will use MySQL.
 
 ```puppet
 class { 'powerdns':
@@ -158,18 +158,15 @@ class { 'powerdns':
 }
 ```
 
-To use Bind you must set `backend_install` and `backend_create_tables` to
-false. For example:
+To use Bind set `backend` to `bind`. For example:
 
 ```puppet
 class { 'powerdns':
-  backend               => 'bind',
-  backend_install       => false,
-  backend_create_tables => false,
+  backend => 'bind',
 }
 ```
 
-To use LDAP you must set `backend_install` and `backend_create_tables` to
+To use LDAP, you must set `backend_install` and `backend_create_tables` to
 false. For example:
 
 ```puppet
@@ -180,8 +177,7 @@ class { 'powerdns':
 }
 ```
 
-To use SQLite you must set `backend` to `sqlite`. Ensure that the `pdns` user
-has write permissions to directory holding database file. For example:
+To use SQLite set `backend` to `sqlite`. For example:
 
 ```puppet
 class { 'powerdns':
@@ -190,7 +186,7 @@ class { 'powerdns':
 }
 ```
 
-To use lmdb you must set `backend_install` and `backend_create_tables` to
+To use LMDB, you must set `backend_install` and `backend_create_tables` to
 false. For example:
 
 ```puppet
@@ -203,77 +199,85 @@ class { 'powerdns':
 
 ### Manage zones with this module
 
-With this module you can manage zones if you use a backend that is capable of doing so (eg. sqllite, postgres or mysql).
+With this module you can manage zones if you use a backend that can do so
+(e.g. SQLite, PostgreSQL or MySQL).
 
-You can add a zone 'example.org' by using:
+You can add a zone `example.org` by using:
 
-``` puppet
- powerdns_zone{'example.org': }
+```puppet
+powerdns_zone { 'example.org': }
 ```
 
-This will add the zone which is then managed through puppet any records not added
-through puppet will be deleted additionaly a SOA record is generated. To just ensure the
-zone is available, but not manage any records use (and do not add any powerdns\_record
-resources with target this domain):
+This adds the zone and manages its records through Puppet: records not defined
+in Puppet are deleted and an SOA record is generated. To only ensure the zone
+exists without managing records, set `manage_records` to false (and do not add
+any `powerdns_record` resources for this zone):
 
-``` puppet
- powerdns_zone{'example.org':
-   manage_records => false,
- }
+```puppet
+powerdns_zone { 'example.org':
+  manage_records => false,
+}
 ```
 
-To addjust the SOA record (if add\_soa is set to true), use the soa\_\* parameters documented in the powerdns\_record resource.
+To adjust the generated SOA record, use the `soa_*` parameters documented in
+the `powerdns_zone` resource.
 
-The zone records can be managed through the powerdns\_record resource. As an example we add a NS an A and an AAAA record:
+Zone records can be managed with the `powerdns_record` resource. This example
+adds NS, A and AAAA records:
 
-``` puppet
- powerdns_record{'nameserver1':
-   target_zone => 'example.org',
-   rname       => '.',  # a dot takes the target_zone only as rname
-   rtype       => 'NS',
-   rttl        => '4242',
-   rcontent    => 'ns1.example.org.' # pay attention to the dot at the end !
- }
- powerdns_record{'ns1.example.org':
-   rcontent => '127.0.0.1',
- }
- powerdns_record{'ipv6-ns1.example.org':
-   target_zone => 'example.org',
-   rname       => 'ns1',  # for the full record, the target_zone will be amended
-   rtype       => 'AAAA',
-   rcontent    => '::1',
- }
- powerdns_record{'www-server':
-   target_zone => 'example.org',
-   rname       => 'www',
-   rcontent    => '127.0.0.1'
- }
+```puppet
+powerdns_record { 'nameserver1':
+  target_zone => 'example.org',
+  rname       => '.',  # a dot takes the target_zone only as rname
+  rtype       => 'NS',
+  rttl        => '4242',
+  rcontent    => 'ns1.example.org.' # pay attention to the dot at the end!
+}
+powerdns_record { 'ns1.example.org':
+  rcontent => '127.0.0.1',
+}
+powerdns_record { 'ipv6-ns1.example.org':
+  target_zone => 'example.org',
+  rname       => 'ns1',  # for the full record, the target_zone will be amended
+  rtype       => 'AAAA',
+  rcontent    => '::1',
+}
+powerdns_record { 'www-server':
+  target_zone => 'example.org',
+  rname       => 'www',
+  rcontent    => '127.0.0.1'
+}
 ```
 
-Remark: if the target\_zone is not managed with powerdns\_zone resource, powerdns\_record does not change anything!
+Note: if the target zone is not managed with a `powerdns_zone` resource,
+`powerdns_record` does not change anything.
 
 ### Manage autoprimaries (automatic provisioning of secondaries)
 
-It's possible to manage the the 'autoprimaries' with puppet (For a decription of the autoprimary functionality in
-powerdns see [powerdns manual](https://doc.powerdns.com/authoritative/modes-of-operation.html#autoprimary-automatic-provisioning-of-secondaries).
-The autoprimaries are set with the powerdns\_autoprimary resource. As an example we add the primary 1.2.3.4 named ns1.example.org whith the account 'test'
+It's possible to manage the autoprimaries with Puppet. For a description of the
+autoprimary functionality in PowerDNS see the [PowerDNS
+manual](https://doc.powerdns.com/authoritative/modes-of-operation.html#autoprimary-automatic-provisioning-of-secondaries).
+The autoprimaries are set with the `powerdns_autoprimary` resource. This
+example adds the primary 1.2.3.4 named ns1.example.org with the account `test`:
 
-``` yaml
-powerdns_autoprimary{'1.2.3.4@ns1.example.org':
+```puppet
+powerdns_autoprimary { '1.2.3.4@ns1.example.org':
   ensure  => 'present',
   account => 'test',
 }
 ```
 
-As an alternative, you can set the autoprimaries parameter of the powerdns class to achive the same (eg. if you use hiera).
+As an alternative, you can set the `autoprimaries` parameter of the `powerdns`
+class to achieve the same (e.g. if you use Hiera).
 
-For removal of an autoprimary set ensure to 'absent' or set the parameter purge\_autoprimaries of the powerdns class to true which willa
-remove all autoprimaries that are not present in the puppet manifest.
+For removal of an autoprimary set `ensure` to `absent`, or set the
+`purge_autoprimaries` parameter of the `powerdns` class to true, which will
+remove all autoprimaries that are not present in the Puppet manifest.
 
 ### Manage settings
 
 Authoritative server settings, and recursor settings when using the legacy INI
-format, can be managed with `powerdns::config`. Depending on the backend we will
+format, can be managed with `powerdns::config`. Depending on the backend, we
 set a few configuration settings by default. All other variables can be changed
 as follows:
 
@@ -291,13 +295,13 @@ powerdns::config { 'api':
 This module supports Hiera and looks up configuration data. An example can be
 found below:
 
-```puppet
+```yaml
 powerdns::db_root_password: 's0m4r4nd0mp4ssw0rd'
 powerdns::db_username: 'powerdns'
 powerdns::db_password: 's0m4r4nd0mp4ssw0rd'
 powerdns::recursor: true
-powerdns::recursor::package_ensure: 'latest'
-powerdns::authoritative::package_ensure: 'latest'
+powerdns::recursor_package_ensure: 'latest'
+powerdns::authoritative_package_ensure: 'latest'
 
 powerdns::auth::config:
   gmysql-dnssec:
@@ -319,7 +323,7 @@ unique value.
 
 For example:
 
-```puppet
+```yaml
 powerdns::auth::config:
   local-address-auth:
     setting: 'local-address'
@@ -342,50 +346,3 @@ powerdns::recursor::config:
 
 For the legacy format the same approach applies to any other setting that is
 shared between the recursor and the authoritative server.
-
-## Development
-
-We strongly believe in the power of open source. This module is our way
-of saying thanks.
-
-If you want to contribute please:
-
-1. Fork the repository.
-2. Run tests. It's always good to know that you can start with a clean slate.
-3. Add a test for your change.
-4. Make sure it passes.
-5. Push to your fork and submit a pull request to the `main` branch.
-
-We can only accept pull requests with passing tests.
-
-To install all of its dependencies please run:
-
-```bash
-bundle install --path vendor/bundle --without development
-```
-
-### Running unit tests
-
-```bash
-bundle exec rake test
-```
-
-### Running acceptance tests
-
-The unit tests only verify if the code runs, not if it does exactly
-what we want on a real machine. For this we use Beaker. Beaker will
-start a new virtual machine (using Vagrant) and runs a series of
-simple tests.
-
-You can run Beaker tests with:
-
-```bash
-bundle exec rake spec_prep
-BEAKER_destroy=onpass bundle exec rake beaker:centos7
-BEAKER_destroy=onpass bundle exec rake beaker:oel7
-BEAKER_destroy=onpass bundle exec rake beaker:ubuntu1804
-BEAKER_destroy=onpass bundle exec rake beaker:debian10
-```
-
-We recommend specifying `BEAKER_destroy=onpass` as it will keep the
-Vagrant machine running in case something fails.
