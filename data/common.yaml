@@ -5,6 +5,8 @@ lookup_options:
 powerdns::authoritative_package_ensure: installed
 powerdns::authoritative_extra_packages_ensure: installed
 powerdns::authoritative_version: '5.1'
+powerdns::authoritative_user: pdns
+powerdns::authoritative_group: pdns
 powerdns::recursor_package_ensure: installed
 powerdns::recursor_version: '5.4'
 powerdns::recursor_user: pdns

@@ -162,6 +162,8 @@ class powerdns (
   String[1] $recursor_file_group,
   Pattern[/[4,5]\.[0-9]+/] $recursor_version,
   String[1] $sqlite_package_name,
+  String[1] $authoritative_user,
+  String[1] $authoritative_group,
   Optional[String[1]] $mysql_backend_package_name = undef,
   Optional[String[1]] $ldap_backend_package_name = undef,
   Optional[String[1]] $pgsql_backend_package_name = undef,
@@ -200,8 +202,6 @@ class powerdns (
   Optional[Variant[Hash,Tuple]] $forward_zones = undef,
   Powerdns::Autoprimaries $autoprimaries = {},
   Boolean $purge_autoprimaries = false,
-  String[1] $authoritative_user = 'pdns',
-  String[1] $authoritative_group = 'pdns',
   String[1] $authoritative_file_owner = 'root',
   String[1] $authoritative_file_group = $authoritative_group,
 ) {

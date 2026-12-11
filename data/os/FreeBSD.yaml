@@ -8,6 +8,10 @@ powerdns::ldap_backend_package_name: nil
 powerdns::pgsql_backend_package_name: nil
 powerdns::sqlite_backend_package_name: nil
 powerdns::lmdb_backend_package_name: nil
+powerdns::ldap_backend_package_name: ~
+powerdns::pgsql_backend_package_name: ~
+powerdns::sqlite_backend_package_name: ~
+powerdns::lmdb_backend_package_name: ~
 powerdns::remote_backend_package_name: ~
 powerdns::pipe_backend_package_name: ~
 powerdns::sqlite_package_name: sqlite3
