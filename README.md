@@ -364,6 +364,15 @@ powerdns::recursor::config:
     setgid: my-group
 ```
 
+### Purging configuration snippets
+
+By default the module purges files from the authoritative server's `pdns.d`
+directory and from the recursor's `recursor.d` directory that are not managed
+by Puppet. This prevents stale configuration snippets from staying behind.
+
+Set the `authoritative_purge_configdir` or `recursor_purge_configdir`
+parameters to `false` to keep unmanaged files in those directories.
+
 ### Hiera
 
 This module supports Hiera and looks up configuration data. An example can be

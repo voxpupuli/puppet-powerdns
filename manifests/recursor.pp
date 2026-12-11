@@ -8,7 +8,8 @@
 #   and newer)
 # @see https://doc.powerdns.com/recursor/yamlsettings.html
 # @param forward_zones_file filename (without extension)
-# @param include Key as filename and its contents as value
+# @param include Key as filename and its contents as value. Only used with the
+#   YAML configuration format.
 #
 class powerdns::recursor (
   Optional[Variant[Hash,Tuple]] $forward_zones = $powerdns::forward_zones,
@@ -19,6 +20,20 @@ class powerdns::recursor (
 ) inherits powerdns {
   package { $powerdns::recursor_package_name:
     ensure => $powerdns::recursor_package_ensure,
+  }
+
+  # Manage the configuration snippets directory for both the YAML and the
+  # legacy INI configuration format and optionally remove files that are not
+  # managed by Puppet.
+  file { $config_includedir:
+    ensure  => directory,
+    owner   => $powerdns::recursor_file_owner,
+    group   => $powerdns::recursor_file_group,
+    recurse => $powerdns::recursor_purge_configdir,
+    purge   => $powerdns::recursor_purge_configdir,
+    force   => true,
+    require => Package[$powerdns::recursor_package_name],
+    notify  => Service['pdns-recursor'],
   }
 
   if $powerdns::recursor_use_yaml_real {
@@ -41,13 +56,6 @@ class powerdns::recursor (
         'include_dir' => $config_includedir,
       } + $forward_block + $service_user,
     }, $config)
-
-    file { $config_includedir:
-      ensure  => directory,
-      owner   => $powerdns::recursor_file_owner,
-      group   => $powerdns::recursor_file_group,
-      require => Package[$powerdns::recursor_package_name],
-    }
 
     file { $zone_config:
       ensure  => file,
@@ -86,6 +94,19 @@ class powerdns::recursor (
       owner   => $powerdns::recursor_file_owner,
       group   => $powerdns::recursor_file_group,
       require => Package[$powerdns::recursor_package_name],
+    }
+
+    # Add the include directory unless it is already configured through the
+    # recursor config data, so a user-provided setting is not declared twice.
+    $hiera_recursor_config = lookup('powerdns::recursor::config', Hash, 'deep', {})
+    $include_dir_configured = $hiera_recursor_config.any |$conf_title, $data| {
+      $conf_title == 'include-dir' or $data['setting'] == 'include-dir'
+    }
+    unless $include_dir_configured {
+      powerdns::config { 'include-dir':
+        value => $config_includedir,
+        type  => 'recursor',
+      }
     }
 
     if !empty($forward_zones) {

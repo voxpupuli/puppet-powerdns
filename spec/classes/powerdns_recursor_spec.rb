@@ -38,6 +38,14 @@ describe 'powerdns::recursor' do
 
         it { is_expected.to compile.with_all_deps }
 
+        it 'purges unmanaged files from the recursor.d directory' do
+          is_expected.to contain_file("#{recursor_dir}/recursor.d").with(
+            ensure: 'directory',
+            recurse: true,
+            purge: true,
+          ).that_notifies('Service[pdns-recursor]')
+        end
+
         context 'custom config' do
           let(:params) do
             {
