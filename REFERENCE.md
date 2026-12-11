@@ -114,6 +114,8 @@ The following parameters are available in the `powerdns` class:
 * [`authoritative_file_owner`](#-powerdns--authoritative_file_owner)
 * [`authoritative_file_group`](#-powerdns--authoritative_file_group)
 * [`manage_config_service_user`](#-powerdns--manage_config_service_user)
+* [`authoritative_purge_configdir`](#-powerdns--authoritative_purge_configdir)
+* [`recursor_purge_configdir`](#-powerdns--recursor_purge_configdir)
 * [`recursor_local_config_file`](#-powerdns--recursor_local_config_file)
 * [`recursor_local_config`](#-powerdns--recursor_local_config)
 
@@ -614,6 +616,24 @@ PowerDNS started with unchanged when the configuration does not set them.
 
 Default value: `true`
 
+##### <a name="-powerdns--authoritative_purge_configdir"></a>`authoritative_purge_configdir`
+
+Data type: `Boolean`
+
+Whether to purge unmanaged files from the authoritative server's `pdns.d`
+configuration directory
+
+Default value: `true`
+
+##### <a name="-powerdns--recursor_purge_configdir"></a>`recursor_purge_configdir`
+
+Data type: `Boolean`
+
+Whether to purge unmanaged files from the recursor's `recursor.d`
+configuration directory
+
+Default value: `true`
+
 ##### <a name="-powerdns--recursor_local_config_file"></a>`recursor_local_config_file`
 
 Data type: `Optional[Stdlib::Absolutepath]`
@@ -714,7 +734,8 @@ Default value: `'forward_zones'`
 
 Data type: `Hash`
 
-Key as filename and its contents as value
+Key as filename and its contents as value. Only used with the
+YAML configuration format.
 
 Default value: `{}`
 

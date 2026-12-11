@@ -163,6 +163,14 @@ describe 'powerdns', type: :class do
 
           it { is_expected.to contain_powerdns__config('setuid-auth').with('setting' => 'setuid', 'type' => 'authoritative', 'value' => authoritative_service[:user]) }
           it { is_expected.to contain_powerdns__config('setgid-auth').with('setting' => 'setgid', 'type' => 'authoritative', 'value' => authoritative_service[:group]) }
+
+          it 'purges unmanaged files from the pdns.d directory' do
+            is_expected.to contain_file("#{File.dirname(authoritative_config)}/pdns.d").with(
+              ensure: 'directory',
+              recurse: true,
+              purge: true,
+            ).that_notifies('Service[pdns]')
+          end
         end
 
         context 'powerdns class without service user management' do
@@ -213,6 +221,36 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_powerdns__config('auth-setuid').with('setting' => 'setuid', 'type' => 'authoritative', 'value' => 'auth-custom') }
           it { is_expected.not_to contain_powerdns__config('setuid-recursor') }
           it { is_expected.to contain_powerdns__config('recursor-setuid').with('setting' => 'setuid', 'type' => 'recursor', 'value' => 'recursor-custom') }
+        end
+
+        context 'powerdns class with configuration directory purging disabled' do
+          let(:params) do
+            {
+              db_root_password: 'foobar',
+              db_username: 'foo',
+              db_password: 'bar',
+              recursor: true,
+              recursor_version: '5.1',
+              authoritative_purge_configdir: false,
+              recursor_purge_configdir: false,
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+
+          it 'does not purge the pdns.d directory' do
+            is_expected.to contain_file("#{File.dirname(authoritative_config)}/pdns.d").with(
+              recurse: false,
+              purge: false,
+            )
+          end
+
+          it 'does not purge the recursor.d directory' do
+            is_expected.to contain_file("#{recursor_dir}/recursor.d").with(
+              recurse: false,
+              purge: false,
+            )
+          end
         end
 
         context 'powerdns class with epel' do
@@ -947,6 +985,9 @@ describe 'powerdns', type: :class do
               .with(value: "#{recursor_dir}/forward_zones.conf")
           }
 
+          it { is_expected.to contain_powerdns__config('include-dir').with('value' => "#{recursor_dir}/recursor.d") }
+          it { is_expected.to contain_file("#{recursor_dir}/recursor.d").with('ensure' => 'directory', 'purge' => true, 'recurse' => true) }
+
           it {
             is_expected.to contain_file("#{recursor_dir}/forward_zones.conf")
               .with_content(%r{^example.com=1.1.1.1})
@@ -963,7 +1004,16 @@ describe 'powerdns', type: :class do
           end
 
           it { is_expected.to compile.with_all_deps }
-          it { is_expected.not_to contain_file("#{recursor_dir}/recursor.d") }
+
+          it {
+            is_expected.to contain_file("#{recursor_dir}/recursor.d").with(
+              'ensure' => 'directory',
+              'purge' => true,
+              'recurse' => true,
+            )
+          }
+
+          it { is_expected.to contain_powerdns__config('include-dir').with('value' => "#{recursor_dir}/recursor.d") }
         end
 
         context 'powerdns class with recursor 5.4 and the legacy config format forced' do
@@ -977,7 +1027,16 @@ describe 'powerdns', type: :class do
           end
 
           it { is_expected.to compile.with_all_deps }
-          it { is_expected.not_to contain_file("#{recursor_dir}/recursor.d") }
+
+          it {
+            is_expected.to contain_file("#{recursor_dir}/recursor.d").with(
+              'ensure' => 'directory',
+              'purge' => true,
+              'recurse' => true,
+            )
+          }
+
+          it { is_expected.to contain_powerdns__config('include-dir').with('value' => "#{recursor_dir}/recursor.d") }
         end
       end
     end

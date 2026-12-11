@@ -141,6 +141,12 @@
 #   Whether to manage the `setuid` and `setgid` settings of the authoritative
 #   server and the recursor. Set to `false` to leave the user and group that
 #   PowerDNS started with unchanged when the configuration does not set them.
+# @param authoritative_purge_configdir
+#   Whether to purge unmanaged files from the authoritative server's `pdns.d`
+#   configuration directory
+# @param recursor_purge_configdir
+#   Whether to purge unmanaged files from the recursor's `recursor.d`
+#   configuration directory
 #
 class powerdns (
   String[1] $authoritative_package_name,
@@ -209,6 +215,8 @@ class powerdns (
   String[1] $authoritative_file_owner = 'root',
   String[1] $authoritative_file_group = $authoritative_group,
   Boolean $manage_config_service_user = true,
+  Boolean $authoritative_purge_configdir = true,
+  Boolean $recursor_purge_configdir = true,
 ) {
   # Backend and SQLite packages have versions independent of the authoritative
   # server, so they must not inherit a pinned version.
@@ -281,7 +289,7 @@ class powerdns (
 
     # old config format
     unless $recursor_use_yaml_real {
-      $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, 'deep', {})
+      $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, undef, {})
       $powerdns_recursor_settings = $powerdns_recursor_config.map |$title, $data| {
         $data['setting'] ? { undef => $title, default => $data['setting'] }
       }
