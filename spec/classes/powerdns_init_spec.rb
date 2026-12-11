@@ -252,7 +252,6 @@ describe 'powerdns', type: :class do
             )
           end
         end
-        end
 
         context 'powerdns class with epel' do
           let(:params) do
