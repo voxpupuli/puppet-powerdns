@@ -98,8 +98,7 @@ class powerdns::recursor (
 
     # Add the include directory unless it is already configured through the
     # recursor config data, so a user-provided setting is not declared twice.
-    $hiera_recursor_config = lookup('powerdns::recursor::config', Hash, 'deep', {})
-    $include_dir_configured = $hiera_recursor_config.any |$conf_title, $data| {
+    $include_dir_configured = $config.any |$conf_title, $data| {
       $conf_title == 'include-dir' or $data['setting'] == 'include-dir'
     }
     unless $include_dir_configured {

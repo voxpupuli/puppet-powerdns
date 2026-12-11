@@ -289,7 +289,7 @@ class powerdns (
 
     # old config format
     unless $recursor_use_yaml_real {
-      $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, 'deep', {})
+      $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, undef, {})
       $powerdns_recursor_settings = $powerdns_recursor_config.map |$title, $data| {
         $data['setting'] ? { undef => $title, default => $data['setting'] }
       }

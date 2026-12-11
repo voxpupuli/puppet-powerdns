@@ -164,6 +164,33 @@ describe 'powerdns::recursor' do
                                                                                          )
           end
         end
+
+        context 'legacy config with include-dir already configured' do
+          let(:pre_condition) do
+            <<-EOS
+              class { 'powerdns':
+                db_root_password => 'foobar',
+                db_username => 'foo',
+                db_password => 'bar',
+                recursor_version => '5.1',
+              }
+            EOS
+          end
+
+          let(:params) do
+            {
+              config: {
+                'include-dir' => {
+                  'value' => '/custom/recursor.d',
+                },
+              },
+            }
+          end
+
+          it 'does not declare include-dir again' do
+            is_expected.not_to contain_powerdns__config('include-dir')
+          end
+        end
       end
     end
   end
