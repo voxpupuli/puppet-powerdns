@@ -1,0 +1,9 @@
+---
+powerdns::auth::config:
+  auth-setuid:
+    setting: setuid
+    value: auth-custom
+powerdns::recursor::config:
+  recursor-setuid:
+    setting: setuid
+    value: recursor-custom

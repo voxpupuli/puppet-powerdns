@@ -113,6 +113,7 @@ The following parameters are available in the `powerdns` class:
 * [`authoritative_group`](#-powerdns--authoritative_group)
 * [`authoritative_file_owner`](#-powerdns--authoritative_file_owner)
 * [`authoritative_file_group`](#-powerdns--authoritative_file_group)
+* [`manage_config_service_user`](#-powerdns--manage_config_service_user)
 * [`recursor_local_config_file`](#-powerdns--recursor_local_config_file)
 * [`recursor_local_config`](#-powerdns--recursor_local_config)
 
@@ -602,6 +603,16 @@ Data type: `String[1]`
 Group of authoritative config files
 
 Default value: `$authoritative_group`
+
+##### <a name="-powerdns--manage_config_service_user"></a>`manage_config_service_user`
+
+Data type: `Boolean`
+
+Whether to manage the `setuid` and `setgid` settings of the authoritative
+server and the recursor. Set to `false` to leave the user and group that
+PowerDNS started with unchanged when the configuration does not set them.
+
+Default value: `true`
 
 ##### <a name="-powerdns--recursor_local_config_file"></a>`recursor_local_config_file`
 

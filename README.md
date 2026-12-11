@@ -326,6 +326,44 @@ powerdns::config { 'api':
 }
 ```
 
+### Privilege dropping
+
+PowerDNS keeps its process user and group unless its configuration sets
+`setuid` and `setgid`. Upstream PowerDNS leaves both empty. A service that
+starts as root therefore keeps running as root when the config file has
+neither line. Some distributions start the service as an unprivileged user
+instead, for example Debian's systemd unit uses `User=pdns` and `Group=pdns`.
+
+This module sets both by default:
+
+- `setuid` and `setgid` for the authoritative server use
+  `powerdns::authoritative_user` and `powerdns::authoritative_group`.
+- `setuid` and `setgid` for the recursor use `powerdns::recursor_user` and
+  `powerdns::recursor_group`.
+
+These parameters have defaults, so not setting them does not disable this
+behavior.
+
+Set `powerdns::manage_config_service_user: false` to stop managing both settings.
+PowerDNS then keeps the user and group it started with when the config file
+does not already set them. Do this only when you intentionally want that.
+
+For the authoritative server and the legacy recursor INI format, the defaults
+are declared as `setuid-auth`/`setgid-auth` and
+`setuid-recursor`/`setgid-recursor`. Override those keys in
+`powerdns::auth::config` or `powerdns::recursor::config`, and do not declare a
+second resource for the same setting.
+
+With the recursor YAML format, `powerdns::recursor::config` is a plain hash.
+Override the settings directly:
+
+```yaml
+powerdns::recursor::config:
+  recursor:
+    setuid: my-user
+    setgid: my-group
+```
+
 ### Hiera
 
 This module supports Hiera and looks up configuration data. An example can be
