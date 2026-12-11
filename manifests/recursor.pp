@@ -99,7 +99,7 @@ class powerdns::recursor (
     # Add the include directory unless it is already configured through the
     # recursor config data, so a user-provided setting is not declared twice.
     $include_dir_configured = $config.any |$conf_title, $data| {
-      $conf_title == 'include-dir' or $data['setting'] == 'include-dir'
+      $conf_title == 'include-dir' or ($data =~ Hash and $data['setting'] == 'include-dir')
     }
     unless $include_dir_configured {
       powerdns::config { 'include-dir':
