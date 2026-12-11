@@ -4,10 +4,10 @@ powerdns::mysql_schema_file: /usr/local/share/doc/powerdns/schema.mysql.sql
 powerdns::pgsql_schema_file: /usr/local/share/doc/powerdns/schema.pgsql.sql
 powerdns::sqlite_schema_file: /usr/local/share/doc/powerdns/schema.sqlite3.sql
 powerdns::mysql_backend_package_name: pdns-backend-mysql
-powerdns::ldap_backend_package_name: nil
-powerdns::pgsql_backend_package_name: nil
-powerdns::sqlite_backend_package_name: nil
-powerdns::lmdb_backend_package_name: nil
+powerdns::ldap_backend_package_name: ~
+powerdns::pgsql_backend_package_name: ~
+powerdns::sqlite_backend_package_name: ~
+powerdns::lmdb_backend_package_name: ~
 powerdns::sqlite_package_name: sqlite3
 powerdns::authoritative_package_name: powerdns
 powerdns::authoritative_extra_packages: []
