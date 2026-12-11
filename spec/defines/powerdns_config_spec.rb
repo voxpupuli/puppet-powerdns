@@ -5,6 +5,7 @@ override_facts = {
 }
 
 require 'spec_helper'
+
 describe 'powerdns::config' do
   context 'supported operating systems' do
     on_supported_os.each do |os, facts|
@@ -18,11 +19,14 @@ describe 'powerdns::config' do
         end
 
         let(:pre_condition) do
-          'class { "::powerdns":
+          'class { "powerdns":
             db_root_password => "foobar",
             db_username => "foo",
             db_password => "bar",
             recursor => true,
+            authoritative_version => "5.1",
+            recursor_version => "5.1",
+            recursor_use_yaml => false,
           }'
         end
 
@@ -53,15 +57,12 @@ describe 'powerdns::config' do
         end
 
         context 'powerdns::config with recursor type' do
-          let(:params) do
-            {
-              setting: 'foo',
-              value: 'bar',
-              type: 'recursor',
-            }
-          end
+          let(:params) { { setting: 'foo', value: 'bar', type: 'recursor' } }
 
-          it { is_expected.to contain_file_line(format('powerdns-config-foo-%{config}', config: recursor_config)) }
+          it do
+            # The legacy INI format is used for recursor 5.0
+            is_expected.to contain_file_line("powerdns-config-foo-#{recursor_config}")
+          end
         end
 
         context 'powerdns::config with integers' do

@@ -17,6 +17,8 @@ describe 'powerdns class' do
     it 'works idempotently with no errors' do
       pp = <<-PUPPET
       class { 'powerdns':
+        authoritative => true,
+        recursor => false,
         db_password => 's0m4r4nd0mp4ssw0rd',
         db_root_password => 'v3rys3c4r3',
       }
@@ -46,7 +48,7 @@ describe 'powerdns class' do
     end
 
     describe command('/usr/bin/pdns_control version') do
-      its(:stdout) { is_expected.to match %r{^4\.9} }
+      its(:stdout) { is_expected.to match %r{^(4\.9|5\.\d)} }
     end
   end
 

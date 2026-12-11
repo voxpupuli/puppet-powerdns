@@ -19,7 +19,7 @@ class powerdns::backends::sqlite (
   # set up the powerdns backend
   if $powerdns::sqlite_backend_package_name {
     package { $powerdns::sqlite_backend_package_name:
-      ensure  => $powerdns::authoritative_package_ensure,
+      ensure  => $powerdns::authoritative_additional_packages_ensure,
       before  => Service['pdns'],
       require => Package[$powerdns::authoritative_package_name],
     }
@@ -27,21 +27,21 @@ class powerdns::backends::sqlite (
   if $powerdns::backend_install {
     if ! defined(Package[$powerdns::sqlite_package_name]) {
       package { $powerdns::sqlite_package_name:
-        ensure => $powerdns::authoritative_package_ensure,
+        ensure => $powerdns::authoritative_additional_packages_ensure,
       }
     }
   }
   if $powerdns::backend_create_tables {
     file { dirname($powerdns::db_file):
       ensure  => directory,
-      mode    => '0755',
+      mode    => '0664',
       owner   => $powerdns::authoritative_file_owner,
       group   => $powerdns::authoritative_file_group,
       require => Package[$powerdns::authoritative_package_name],
     }
     -> file { $powerdns::db_file:
       ensure => file,
-      mode   => '0644',
+      mode   => '0664',
       owner  => $powerdns::authoritative_file_owner,
       group  => $powerdns::authoritative_file_group,
     }

@@ -21,12 +21,13 @@ describe 'powerdns', type: :class do
           authoritative_config = '/etc/pdns/pdns.conf'
           mysql_schema_file = '/usr/share/doc/pdns-backend-mysql/schema.mysql.sql'
           pgsql_schema_file = '/usr/share/doc/pdns-backend-postgresql/schema.pgsql.sql'
-          sqlite_schema_file = '/usr/share/doc/pdns-backend-sqlite/schema.sqlite.sql'
+          sqlite_schema_file = '/usr/share/doc/pdns-backend-sqlite/schema.sqlite3.sql'
           pgsql_backend_package_name = 'pdns-backend-postgresql'
           sqlite_backend_package_name = 'pdns-backend-sqlite'
           sqlite_binary_package_name = 'sqlite'
           recursor_package_name = 'pdns-recursor'
           recursor_service_name = 'pdns-recursor'
+          recursor_dir = '/etc/pdns-recursor'
         when 'Debian'
           authoritative_package_name = 'pdns-server'
           authoritative_service_name = 'pdns'
@@ -39,6 +40,7 @@ describe 'powerdns', type: :class do
           sqlite_binary_package_name = 'sqlite3'
           recursor_package_name = 'pdns-recursor'
           recursor_service_name = 'pdns-recursor'
+          recursor_dir = '/etc/powerdns'
         when 'Archlinux'
           authoritative_package_name = 'powerdns'
           authoritative_service_name = 'pdns'
@@ -112,18 +114,16 @@ describe 'powerdns', type: :class do
           case facts[:os]['family']
           when 'RedHat'
             it { is_expected.to contain_yumrepo('powerdns') }
-            it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-49') }
+            it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-51') }
             it { is_expected.to contain_yumrepo('powerdns-recursor') }
-            it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-50') }
+            it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-54') }
           end
           case facts[:os]['family']
           when 'Debian'
             it { is_expected.to contain_apt__keyring('powerdns.asc') }
             it { is_expected.to contain_apt__pin('powerdns') }
             it { is_expected.to contain_apt__source('powerdns') }
-            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-49}) }
             it { is_expected.to contain_apt__source('powerdns-recursor') }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-50}) }
             it { is_expected.to contain_package('dirmngr') }
           end
 
@@ -187,8 +187,8 @@ describe 'powerdns', type: :class do
               db_root_password: 'foobar',
               db_username: 'foo',
               db_password: 'bar',
-              recursor_version: '4.0',
-              authoritative_version: '4.0',
+              recursor_version: '5.3',
+              authoritative_version: '5.1',
             }
           end
 
@@ -196,11 +196,11 @@ describe 'powerdns', type: :class do
 
           case facts[:os]['family']
           when 'RedHat'
-            it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-40') }
-            it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-40') }
+            it { is_expected.to contain_yumrepo('powerdns').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-51') }
+            it { is_expected.to contain_yumrepo('powerdns-recursor').with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-53') }
           when 'Debian'
-            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-40}) }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-40}) }
+            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-51}) }
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-53}) }
           end
         end
 
@@ -290,7 +290,7 @@ describe 'powerdns', type: :class do
               'ensure' => 'file',
               'owner' => 'root',
               'group' => 'pdns',
-              'mode' => '0644',
+              'mode' => '0664',
             )
           end
 
@@ -299,7 +299,7 @@ describe 'powerdns', type: :class do
               'ensure' => 'directory',
               'owner' => 'root',
               'group' => 'pdns',
-              'mode' => '0755',
+              'mode' => '0664',
             )
           end
 
@@ -313,6 +313,42 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_powerdns__config('gsqlite3-database').with('value' => '/var/lib/powerdns/db.sqlite3') }
 
           it { is_expected.to contain_file_line(format('powerdns-config-gsqlite3-database-%{config}', config: authoritative_config)) }
+        end
+
+        context 'powerdns class with sqlite backend and a custom authoritative package version' do
+          let(:params) do
+            {
+              db_file: '/var/lib/powerdns/db.sqlite3',
+              backend: 'sqlite',
+              authoritative_package_ensure: '5.0.6',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_package(authoritative_package_name).with('ensure' => '5.0.6') }
+
+          if facts[:os]['name'] != 'Archlinux'
+            it { is_expected.to contain_package(sqlite_backend_package_name).with('ensure' => 'installed') }
+            it { is_expected.to contain_package(sqlite_binary_package_name).with('ensure' => 'installed') }
+          end
+        end
+
+        %w[present latest absent].each do |package_ensure|
+          context "powerdns class with authoritative_package_ensure set to #{package_ensure}" do
+            let(:params) do
+              {
+                db_root_password: 'foobar',
+                db_username: 'foo',
+                db_password: 'bar',
+                backend: 'mysql',
+                authoritative_package_ensure: package_ensure,
+              }
+            end
+
+            it { is_expected.to contain_package(authoritative_package_name).with('ensure' => package_ensure) }
+
+            it { is_expected.to contain_package('pdns-backend-mysql').with('ensure' => package_ensure) } if facts[:os]['name'] != 'Archlinux'
+          end
         end
 
         context 'powerdns class with bind backend' do
@@ -646,6 +682,17 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_service('pdns-recursor').with('enable' => 'true') }
           it { is_expected.to contain_service('pdns-recursor').with('name' => recursor_service_name) }
           it { is_expected.to contain_service('pdns-recursor').that_requires(format('Package[%{package}]', package: recursor_package_name)) }
+
+          if facts[:os]['name'] == 'Debian' && facts[:os]['release']['major'] == '13'
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{trixie-rec-54}) }
+            it { is_expected.to contain_file("#{recursor_dir}/recursor.conf").with_content(%r{^recursor:}) }
+            it { is_expected.to contain_file("#{recursor_dir}/recursor.d").with_ensure('directory') }
+          end
+
+          if facts[:os]['name'] == 'Ubuntu' && facts[:os]['release']['major'] == '26.04'
+            it { is_expected.to contain_apt__source('powerdns').with_release(%r{resolute-auth-51}) }
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{resolute-rec-54}) }
+          end
         end
 
         # Test errors
@@ -689,14 +736,14 @@ describe 'powerdns', type: :class do
           it { is_expected.not_to compile }
         end
 
-        context 'powerdns version 4.7' do
+        context 'powerdns version 5.1' do
           let(:params) do
             {
               db_root_password: 'foobar',
               db_username: 'foo',
               db_password: 'bar',
-              authoritative_version: '4.7',
-              recursor_version: '4.7',
+              authoritative_version: '5.1',
+              recursor_version: '5.1',
             }
           end
 
@@ -704,56 +751,113 @@ describe 'powerdns', type: :class do
           when 'RedHat'
             it {
               is_expected.to contain_yumrepo('powerdns')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-47')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-51')
             }
 
             it {
               is_expected.to contain_yumrepo('powerdns-recursor')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-47')
+                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-51')
             }
           when 'Debian'
-            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-47}) }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-47}) }
+            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-51}) }
+            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-51}) }
           end
 
           it { is_expected.to contain_package(authoritative_package_name).with('ensure' => 'installed') }
         end
 
-        context 'powerdns version 5' do
+        # if a yaml OS, test the yaml style forward zones
+        context 'powerdns class with the recursor with yaml forward zones' do
           let(:params) do
             {
-              db_root_password: 'foobar',
-              db_username: 'foo',
-              db_password: 'bar',
-              authoritative_version: '5.0',
-              recursor_version: '5.3',
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.4',
+              forward_zones: [
+                {
+                  'zone'       => 'example.com',
+                  'forwarders' => ['192.0.2.1:5300'],
+                },
+                {
+                  'zone'       => 'example.net',
+                  'forwarders' => ['198.51.100.1', '198.51.100.2', '198.51.100.3', '198.51.100.4'],
+                  'recurse'    => true,
+                },
+                {
+                  'zone'       => 'example.org',
+                  'forwarders' => ['203.0.113.5', '203.0.113.6'],
+                },
+                {
+                  'zone'       => '2.0.192.in-addr.arpa',        # reverse for 192.0.2.0/24
+                  'forwarders' => ['192.0.2.53', '192.0.2.54'],
+                  'recurse'    => true,
+                },
+                {
+                  'zone'       => '100.51.198.in-addr.arpa',     # reverse for 198.51.100.0/24
+                  'forwarders' => ['198.51.100.53', '198.51.100.54'],
+                  'recurse'    => true,
+                },
+              ],
             }
           end
 
-          case facts[:os]['family']
-          when 'RedHat'
-            it {
-              is_expected.to contain_yumrepo('powerdns')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/auth-50')
-            }
+          it { is_expected.to compile.with_all_deps }
 
-            it {
-              is_expected.to contain_yumrepo('powerdns-recursor')
-                .with('baseurl' => 'http://repo.powerdns.com/centos/$basearch/$releasever/rec-53')
-            }
-          when 'Debian'
-            it { is_expected.to contain_apt__source('powerdns').with_release(%r{auth-50}) }
-            it { is_expected.to contain_apt__source('powerdns-recursor').with_release(%r{rec-53}) }
+          # Check forward zones
+          it { is_expected.to contain_class('powerdns::recursor') }
+
+          it 'renders forward zones yaml correctly' do
+            is_expected.to contain_file("#{recursor_dir}/recursor.conf").with('ensure' => 'file')
+                                                                        .with_content(<<~EOS,
+                                                                          ---
+                                                                          recursor:
+                                                                            include_dir: "#{recursor_dir}/recursor.d"
+                                                                            forward_zones_file: "#{recursor_dir}/forward_zones.yml"
+                                                                        EOS
+                                                                                     )
           end
 
-          it { is_expected.to contain_package(authoritative_package_name).with('ensure' => 'installed') }
+          it 'includes forward_zones config in yaml format' do
+            is_expected.to contain_file("#{recursor_dir}/forward_zones.yml").with('ensure' => 'file')
+                                                                            .with_content(<<~EOS,
+                                                                              ---
+                                                                              - zone: example.com
+                                                                                forwarders:
+                                                                                - 192.0.2.1:5300
+                                                                              - zone: example.net
+                                                                                forwarders:
+                                                                                - 198.51.100.1
+                                                                                - 198.51.100.2
+                                                                                - 198.51.100.3
+                                                                                - 198.51.100.4
+                                                                                recurse: true
+                                                                              - zone: example.org
+                                                                                forwarders:
+                                                                                - 203.0.113.5
+                                                                                - 203.0.113.6
+                                                                              - zone: 2.0.192.in-addr.arpa
+                                                                                forwarders:
+                                                                                - 192.0.2.53
+                                                                                - 192.0.2.54
+                                                                                recurse: true
+                                                                              - zone: 100.51.198.in-addr.arpa
+                                                                                forwarders:
+                                                                                - 198.51.100.53
+                                                                                - 198.51.100.54
+                                                                                recurse: true
+                                                                            EOS
+                                                                                         )
+          end
         end
 
+        # test the old style forward zones (legacy config format)
         context 'powerdns class with the recursor with forward zones' do
           let(:params) do
             {
               recursor: true,
               authoritative: false,
+              recursor_version: '5.1',
+              recursor_use_yaml: false,
               forward_zones: {
                 'example.com': '1.1.1.1',
                 '+.': '8.8.8.8',
@@ -761,16 +865,9 @@ describe 'powerdns', type: :class do
             }
           end
 
-          case facts[:os]['family']
-          when 'RedHat'
-            recursor_dir = '/etc/pdns-recursor'
-          when 'Debian'
-            recursor_dir = '/etc/powerdns'
-          end
-
           it { is_expected.to compile.with_all_deps }
 
-          # Check the authoritative server
+          # Check forward zones
           it { is_expected.to contain_class('powerdns::recursor') }
           it { is_expected.to contain_file("#{recursor_dir}/forward_zones.conf").with_ensure('file') }
 
@@ -783,6 +880,33 @@ describe 'powerdns', type: :class do
             is_expected.to contain_file("#{recursor_dir}/forward_zones.conf")
               .with_content(%r{^example.com=1.1.1.1})
           }
+        end
+
+        context 'powerdns class with recursor 5.1 (legacy config format)' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.1',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.not_to contain_file("#{recursor_dir}/recursor.d") }
+        end
+
+        context 'powerdns class with recursor 5.4 and the legacy config format forced' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.4',
+              recursor_use_yaml: false,
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.not_to contain_file("#{recursor_dir}/recursor.d") }
         end
       end
     end

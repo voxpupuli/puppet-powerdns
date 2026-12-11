@@ -3,7 +3,9 @@
 # @param authoritative_package_name
 #   Name of the authoritative server package
 # @param authoritative_package_ensure
-#   Authoritative server ensure property
+#   Authoritative server ensure property. Backend and SQLite packages use
+#   `present`, `latest` or `absent` from this value, and `installed` otherwise,
+#   because their versions are independent of the authoritative server version.
 # @param authoritative_extra_packages
 #   Extra packages to install with the authoritative server
 # @param authoritative_extra_packages_ensure
@@ -44,7 +46,15 @@
 # @param recursor_file_group
 #   Group of recursor config files
 # @param recursor_version
-#   Recursor version
+#   Recursor version. Recursor versions `5.2` and newer use the YAML
+#   configuration format, older versions use the legacy INI format.
+# @param recursor_use_yaml
+#   Force the recursor configuration format. Defaults to `undef`, which uses
+#   YAML for recursor `5.2` and newer and the legacy INI format for older
+#   versions. Set to `false` to force INI (only supported by Recursor versions
+#   older than `5.2`) or `true` to force YAML on `5.1`. Recursor `5.0` only
+#   reads YAML from `recursor.yml`, so set `powerdns::recursor_config` to a
+#   `.yml` path there.
 # @param sqlite_package_name
 #   SQLite package name to install, if required
 # @param mysql_backend_package_name
@@ -163,6 +173,9 @@ class powerdns (
   Optional[String[1]] $mysql_collate = undef,
   Boolean $authoritative = true,
   Boolean $recursor = false,
+  Optional[Boolean] $recursor_use_yaml = undef,
+  Optional[Stdlib::Absolutepath] $recursor_local_config_file = undef,
+  Optional[Hash] $recursor_local_config = undef,
   Powerdns::Backends $backend = 'mysql',
   Boolean $backend_install = true,
   Boolean $backend_create_tables = true,
@@ -184,7 +197,7 @@ class powerdns (
   Powerdns::LmdbSyncMode $lmdb_sync_mode = undef,
   Boolean $custom_repo = false,
   Boolean $custom_epel = false,
-  Hash $forward_zones = {},
+  Optional[Variant[Hash,Tuple]] $forward_zones = undef,
   Powerdns::Autoprimaries $autoprimaries = {},
   Boolean $purge_autoprimaries = false,
   String[1] $authoritative_user = 'pdns',
@@ -192,6 +205,15 @@ class powerdns (
   String[1] $authoritative_file_owner = 'root',
   String[1] $authoritative_file_group = $authoritative_group,
 ) {
+  # Backend and SQLite packages have versions independent of the authoritative
+  # server, so they must not inherit a pinned version.
+  $authoritative_additional_packages_ensure = $authoritative_package_ensure ? {
+    'present' => 'present',
+    'latest'  => 'latest',
+    'absent'  => 'absent',
+    default   => 'installed',
+  }
+
   # Do some additional checks. In certain cases, some parameters are no longer optional.
   if $authoritative {
     if $require_db_password and !($powerdns::backend in ['bind', 'ldap', 'sqlite', 'lmdb', 'remote', 'pipe']) {
@@ -222,17 +244,33 @@ class powerdns (
     # Set up Hiera. Even though it's not necessary to explicitly set $type for the authoritative
     # config, it is added for clarity.
     $powerdns_auth_config = lookup('powerdns::auth::config', Hash, 'deep', {})
-    $powerdns_auth_defaults = { 'type' => 'authoritative' }
-    create_resources(powerdns::config, $powerdns_auth_config, $powerdns_auth_defaults)
+    $powerdns_auth_config.each |$conf_title, $data| {
+      powerdns::config { $conf_title:
+        * => { 'type' => 'authoritative' } + $data,
+      }
+    }
+  }
+
+  # Recursor >= 5.2 expects a YAML configuration file by default. Older
+  # releases keep using the legacy INI format unless YAML is explicitly
+  # requested.
+  $recursor_use_yaml_real = $recursor_use_yaml == undef ? {
+    true  => versioncmp($recursor_version, '5.2') >= 0,
+    false => $recursor_use_yaml,
   }
 
   if $recursor {
     contain powerdns::recursor
 
-    # Set up Hiera for the recursor.
-    $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, 'deep', {})
-    $powerdns_recursor_defaults = { 'type' => 'recursor' }
-    create_resources(powerdns::config, $powerdns_recursor_config, $powerdns_recursor_defaults)
+    # old config format
+    unless $recursor_use_yaml_real {
+      $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, 'deep', {})
+      $powerdns_recursor_config.each| $conf_title, $data| {
+        powerdns::config { $conf_title:
+          * => { 'type' => 'recursor' } + $data,
+        }
+      }
+    }
   }
 
   if $purge_autoprimaries {
@@ -240,5 +278,9 @@ class powerdns (
       purge => true,
     }
   }
-  create_resources('powerdns_autoprimary', $autoprimaries)
+  $autoprimaries.each |$primary, $data| {
+    powerdns_autoprimary { $primary:
+      * => $data,
+    }
+  }
 }
