@@ -28,6 +28,14 @@ describe 'powerdns::recursor' do
           end
         end
 
+        let(:recursor_service) do
+          if %w[Archlinux RedHat].include?(facts[:os]['family'])
+            { user: 'pdns-recursor', group: 'pdns-recursor' }
+          else
+            { user: 'pdns', group: 'pdns' }
+          end
+        end
+
         it { is_expected.to compile.with_all_deps }
 
         context 'custom config' do
@@ -45,6 +53,61 @@ describe 'powerdns::recursor' do
 
           it 'checks file resource based on hiera value' do
             is_expected.to contain_file("#{recursor_dir}/recursor.d/00-defaults.yml").with('ensure' => 'file')
+          end
+        end
+
+        context 'without service user management' do
+          let(:pre_condition) do
+            <<-EOS
+              class { 'powerdns':
+                db_root_password => 'foobar',
+                db_username => 'foo',
+                db_password => 'bar',
+                manage_config_service_user => false,
+              }
+            EOS
+          end
+
+          let(:params) do
+            {
+              config: {
+                recursor: {
+                  threads: 2,
+                },
+              },
+            }
+          end
+
+          it 'does not manage setuid or setgid' do
+            is_expected.to contain_file("#{recursor_dir}/recursor.conf").with_content(<<~EOS)
+              ---
+              recursor:
+                include_dir: "#{recursor_dir}/recursor.d"
+                threads: 2
+            EOS
+          end
+        end
+
+        context 'with a custom service user' do
+          let(:params) do
+            {
+              config: {
+                recursor: {
+                  setuid: 'custom',
+                  setgid: 'custom',
+                },
+              },
+            }
+          end
+
+          it 'keeps the user configuration' do
+            is_expected.to contain_file("#{recursor_dir}/recursor.conf").with_content(<<~EOS)
+              ---
+              recursor:
+                include_dir: "#{recursor_dir}/recursor.d"
+                setuid: custom
+                setgid: custom
+            EOS
           end
         end
 
@@ -74,6 +137,8 @@ describe 'powerdns::recursor' do
                                                                           recursor:
                                                                             include_dir: "#{recursor_dir}/recursor.d"
                                                                             forward_zones_file: "#{recursor_dir}/forward_zones.yml"
+                                                                            setuid: #{recursor_service[:user]}
+                                                                            setgid: #{recursor_service[:group]}
                                                                             threads: 2
                                                                         EOS
                                                                                      )

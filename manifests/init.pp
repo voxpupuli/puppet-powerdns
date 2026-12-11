@@ -133,6 +133,10 @@
 #   Owner of authoritative config files
 # @param authoritative_file_group
 #   Group of authoritative config files
+# @param manage_config_service_user
+#   Whether to manage the `setuid` and `setgid` settings of the authoritative
+#   server and the recursor. Set to `false` to leave the user and group that
+#   PowerDNS started with unchanged when the configuration does not set them.
 #
 class powerdns (
   String[1] $authoritative_package_name,
@@ -198,6 +202,7 @@ class powerdns (
   Boolean $purge_autoprimaries = false,
   String[1] $authoritative_file_owner = 'root',
   String[1] $authoritative_file_group = $authoritative_group,
+  Boolean $manage_config_service_user = true,
 ) {
   # Backend and SQLite packages have versions independent of the authoritative
   # server, so they must not inherit a pinned version.
@@ -238,7 +243,19 @@ class powerdns (
     # Set up Hiera. Even though it's not necessary to explicitly set $type for the authoritative
     # config, it is added for clarity.
     $powerdns_auth_config = lookup('powerdns::auth::config', Hash, 'deep', {})
-    $powerdns_auth_config.each |$conf_title, $data| {
+    $powerdns_auth_settings = $powerdns_auth_config.map |$title, $data| {
+      $data['setting'] ? { undef => $title, default => $data['setting'] }
+    }
+    $powerdns_auth_defaults = {
+      'setuid-auth' => { 'setting' => 'setuid', 'value' => $authoritative_user },
+      'setgid-auth' => { 'setting' => 'setgid', 'value' => $authoritative_group },
+    }
+    $powerdns_auth_defaults_real = $powerdns_auth_defaults.filter |$title, $data| {
+      !($data['setting'] in $powerdns_auth_settings)
+    }
+    $powerdns_auth_service_user = $manage_config_service_user ? { true => $powerdns_auth_defaults_real, false => {} }
+    $powerdns_auth_config_real = deep_merge($powerdns_auth_service_user, $powerdns_auth_config)
+    $powerdns_auth_config_real.each |$conf_title, $data| {
       powerdns::config { $conf_title:
         * => { 'type' => 'authoritative' } + $data,
       }
@@ -259,7 +276,19 @@ class powerdns (
     # old config format
     unless $recursor_use_yaml_real {
       $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, 'deep', {})
-      $powerdns_recursor_config.each| $conf_title, $data| {
+      $powerdns_recursor_settings = $powerdns_recursor_config.map |$title, $data| {
+        $data['setting'] ? { undef => $title, default => $data['setting'] }
+      }
+      $powerdns_recursor_defaults = {
+        'setuid-recursor' => { 'setting' => 'setuid', 'value' => $recursor_user },
+        'setgid-recursor' => { 'setting' => 'setgid', 'value' => $recursor_group },
+      }
+      $powerdns_recursor_defaults_real = $powerdns_recursor_defaults.filter |$title, $data| {
+        !($data['setting'] in $powerdns_recursor_settings)
+      }
+      $powerdns_recursor_service_user = $manage_config_service_user ? { true => $powerdns_recursor_defaults_real, false => {} }
+      $powerdns_recursor_config_real = deep_merge($powerdns_recursor_service_user, $powerdns_recursor_config)
+      $powerdns_recursor_config_real.each| $conf_title, $data| {
         powerdns::config { $conf_title:
           * => { 'type' => 'recursor' } + $data,
         }

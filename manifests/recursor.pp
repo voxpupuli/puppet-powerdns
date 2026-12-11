@@ -29,10 +29,17 @@ class powerdns::recursor (
       false => { 'forward_zones_file' => $zone_config },
     }
 
+    $service_user = $powerdns::manage_config_service_user ? {
+      true  => {
+        'setuid' => $powerdns::recursor_user,
+        'setgid' => $powerdns::recursor_group,
+      },
+      false => {},
+    }
     $recursor_config = deep_merge({
       'recursor' => {
         'include_dir' => $config_includedir,
-      } + $forward_block,
+      } + $forward_block + $service_user,
     }, $config)
 
     file { $config_includedir:

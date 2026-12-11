@@ -14,6 +14,22 @@ describe 'powerdns', type: :class do
           facts.merge(override_facts)
         end
 
+        let(:authoritative_service) do
+          if facts[:os]['name'] == 'Archlinux'
+            { user: 'powerdns', group: 'powerdns' }
+          else
+            { user: 'pdns', group: 'pdns' }
+          end
+        end
+
+        let(:recursor_service) do
+          if %w[Archlinux RedHat].include?(facts[:os]['family'])
+            { user: 'pdns-recursor', group: 'pdns-recursor' }
+          else
+            { user: 'pdns', group: 'pdns' }
+          end
+        end
+
         case facts[:os]['family']
         when 'RedHat'
           authoritative_package_name = 'pdns'
@@ -144,6 +160,59 @@ describe 'powerdns', type: :class do
           end
 
           it { is_expected.to contain_file(authoritative_config).with(group: 'pdns') } if facts[:os]['family'] == 'RedHat'
+
+          it { is_expected.to contain_powerdns__config('setuid-auth').with('setting' => 'setuid', 'type' => 'authoritative', 'value' => authoritative_service[:user]) }
+          it { is_expected.to contain_powerdns__config('setgid-auth').with('setting' => 'setgid', 'type' => 'authoritative', 'value' => authoritative_service[:group]) }
+        end
+
+        context 'powerdns class without service user management' do
+          let(:params) do
+            {
+              db_root_password: 'foobar',
+              db_username: 'foo',
+              db_password: 'bar',
+              manage_config_service_user: false,
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.not_to contain_powerdns__config('setuid-auth') }
+          it { is_expected.not_to contain_powerdns__config('setgid-auth') }
+        end
+
+        context 'powerdns class with recursor and legacy INI configuration' do
+          let(:params) do
+            {
+              db_root_password: 'foobar',
+              db_username: 'foo',
+              db_password: 'bar',
+              recursor: true,
+              recursor_version: '5.1',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_powerdns__config('setuid-recursor').with('setting' => 'setuid', 'type' => 'recursor', 'value' => recursor_service[:user]) }
+          it { is_expected.to contain_powerdns__config('setgid-recursor').with('setting' => 'setgid', 'type' => 'recursor', 'value' => recursor_service[:group]) }
+        end
+
+        context 'powerdns class with existing setuid settings from Hiera' do
+          let(:hiera_config) { File.expand_path('../hiera/hiera.yaml', __dir__) }
+          let(:params) do
+            {
+              db_root_password: 'foobar',
+              db_username: 'foo',
+              db_password: 'bar',
+              recursor: true,
+              recursor_version: '5.1',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.not_to contain_powerdns__config('setuid-auth') }
+          it { is_expected.to contain_powerdns__config('auth-setuid').with('setting' => 'setuid', 'type' => 'authoritative', 'value' => 'auth-custom') }
+          it { is_expected.not_to contain_powerdns__config('setuid-recursor') }
+          it { is_expected.to contain_powerdns__config('recursor-setuid').with('setting' => 'setuid', 'type' => 'recursor', 'value' => 'recursor-custom') }
         end
 
         context 'powerdns class with epel' do
@@ -726,6 +795,8 @@ describe 'powerdns', type: :class do
                                                                           recursor:
                                                                             include_dir: "#{recursor_dir}/recursor.d"
                                                                             forward_zones_file: "#{recursor_dir}/forward_zones.yml"
+                                                                            setuid: #{recursor_service[:user]}
+                                                                            setgid: #{recursor_service[:group]}
                                                                         EOS
                                                                                      )
           end
