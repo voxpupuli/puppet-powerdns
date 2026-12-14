@@ -357,9 +357,7 @@ describe 'powerdns', type: :class do
 
           it { is_expected.to contain_class('powerdns::backends::postgresql') }
 
-          if facts[:os]['name'] == 'Debian'
-            it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') }
-          end
+          it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') } if facts[:os]['name'] == 'Debian'
 
           it { is_expected.to contain_package(pgsql_backend_package_name).with('ensure' => 'installed') } if facts[:os]['name'] != 'Archlinux'
           it { is_expected.to contain_postgresql__server__db('powerdns').with('user' => 'foo') }
