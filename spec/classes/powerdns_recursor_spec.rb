@@ -38,6 +38,14 @@ describe 'powerdns::recursor' do
 
         it { is_expected.to compile.with_all_deps }
 
+        it 'purges unmanaged files from the recursor.d directory' do
+          is_expected.to contain_file("#{recursor_dir}/recursor.d").with(
+            ensure: 'directory',
+            recurse: true,
+            purge: true,
+          ).that_notifies('Service[pdns-recursor]')
+        end
+
         context 'custom config' do
           let(:params) do
             {
@@ -154,6 +162,33 @@ describe 'powerdns::recursor' do
                                                                                 recurse: true
                                                                             EOS
                                                                                          )
+          end
+        end
+
+        context 'legacy config with include-dir already configured' do
+          let(:pre_condition) do
+            <<-EOS
+              class { 'powerdns':
+                db_root_password => 'foobar',
+                db_username => 'foo',
+                db_password => 'bar',
+                recursor_version => '5.1',
+              }
+            EOS
+          end
+
+          let(:params) do
+            {
+              config: {
+                'include-dir' => {
+                  'value' => '/custom/recursor.d',
+                },
+              },
+            }
+          end
+
+          it 'does not declare include-dir again' do
+            is_expected.not_to contain_powerdns__config('include-dir')
           end
         end
       end
