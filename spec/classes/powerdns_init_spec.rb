@@ -358,7 +358,6 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_class('powerdns::backends::postgresql') }
 
           if facts[:os]['name'] == 'Debian'
-            it { is_expected.to contain_file('/etc/powerdns/pdns.d/pdns.local.gpgsql.conf').with('ensure' => 'absent') }
             it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') }
           end
 
@@ -471,12 +470,10 @@ describe 'powerdns', type: :class do
           when 'RedHat'
             it { is_expected.to contain_file('/etc/pdns/named.conf').with('ensure' => 'file') }
             it { is_expected.to contain_file('/etc/pdns/named').with('ensure' => 'directory') }
-            it { is_expected.to contain_file('/etc/pdns/pdns.d/pdns.simplebind.conf').with('ensure' => 'absent') }
             it { is_expected.to contain_powerdns__config('bind-config').with('value' => '/etc/pdns/named.conf') }
           when 'Debian'
             it { is_expected.to contain_file('/etc/powerdns/named.conf').with('ensure' => 'file') }
             it { is_expected.to contain_file('/etc/powerdns/named').with('ensure' => 'directory') }
-            it { is_expected.to contain_file('/etc/powerdns/pdns.d/pdns.simplebind.conf').with('ensure' => 'absent') }
             it { is_expected.to contain_powerdns__config('bind-config').with('value' => '/etc/powerdns/named.conf') }
           end
 
@@ -589,7 +586,6 @@ describe 'powerdns', type: :class do
           when 'Debian'
             it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') }
             it { is_expected.to contain_package('pdns-backend-lmdb').with('ensure' => 'installed') }
-            it { is_expected.to contain_file('/etc/powerdns/pdns.d/lmdb.conf').with('ensure' => 'absent') }
           end
 
           # Test LMDB configuration
@@ -685,7 +681,6 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_powerdns__config('launch').with('value' => 'pipe') }
 
           it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') } if facts[:os]['family'] == 'Debian'
-          it { is_expected.to contain_file('/etc/powerdns/pdns.d/pdns.simplebind.conf').with('ensure' => 'absent') } if facts[:os]['family'] == 'Debian'
           it { is_expected.to contain_package('pdns-backend-pipe').with('ensure' => 'installed') } if %w[Debian RedHat].include?(facts[:os]['family'])
 
           context 'with backend_install set to true' do

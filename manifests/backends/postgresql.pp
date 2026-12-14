@@ -2,13 +2,6 @@
 class powerdns::backends::postgresql (
 ) inherits powerdns {
   if $facts['os']['family'] == 'Debian' {
-    # Remove the debconf gpgsql configuration file auto-generated when using the package
-    # from Debian repository as it interferes with this module's backend configuration.
-    file { "${powerdns::authoritative_configdir}/pdns.d/pdns.local.gpgsql.conf":
-      ensure  => absent,
-      require => Package[$powerdns::pgsql_backend_package_name],
-    }
-
     # The pdns-server package from the Debian APT repo automatically installs the bind
     # backend package which we do not want when using another backend such as pgsql.
     package { 'pdns-backend-bind':
@@ -62,6 +55,7 @@ class powerdns::backends::postgresql (
       before  => Service['pdns'],
       require => Package[$powerdns::authoritative_package_name],
     }
+    Package[$powerdns::pgsql_backend_package_name] -> File["${powerdns::authoritative_configdir}/pdns.d"]
   }
   if $powerdns::backend_install {
     if ! defined(Class['postgresql::server']) {

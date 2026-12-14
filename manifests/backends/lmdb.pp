@@ -8,13 +8,6 @@ class powerdns::backends::lmdb (
       ensure  => purged,
       require => Package[$powerdns::authoritative_package_name],
     }
-
-    # The pdns-backend-lmdb package installs a configuration file that conflicts with this module's backend configuration.
-    file { "${powerdns::authoritative_configdir}/pdns.d/lmdb.conf":
-      ensure  => absent,
-      require => Package[$powerdns::lmdb_backend_package_name],
-      before  => Service['pdns'],
-    }
   }
 
   $options = {
@@ -41,6 +34,7 @@ class powerdns::backends::lmdb (
       before  => Service['pdns'],
       require => Package[$powerdns::authoritative_package_name],
     }
+    Package[$powerdns::lmdb_backend_package_name] -> File["${powerdns::authoritative_configdir}/pdns.d"]
   }
 
   if $powerdns::backend_install {
