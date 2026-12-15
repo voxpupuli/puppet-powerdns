@@ -4,6 +4,58 @@ All notable changes to this project will be documented in this file.
 Each new release typically also includes the latest modulesync defaults.
 These should not affect the functionality of the module.
 
+## [v8.0.0](https://github.com/voxpupuli/puppet-powerdns/tree/v8.0.0) (2026-12-15)
+
+[Full Changelog](https://github.com/voxpupuli/puppet-powerdns/compare/v7.0.0...v8.0.0)
+
+> **Note:** There are no 6.0.0 or 7.0.0 releases on Puppet Forge. Both
+> versions were tagged in Git, but could not be published while the module
+> was being migrated to Vox Pupuli. Their changes are included in 8.0.0;
+> please check the changelog entries for v6.0.0 and v7.0.0 for breaking
+> changes and other important updates.
+
+**Breaking changes:**
+
+- Set default PowerDNS authoritative version to 5.1 [\#272](https://github.com/voxpupuli/puppet-powerdns/pull/272) ([saz](https://github.com/saz))
+- Drop support for Debian 11 [\#269](https://github.com/voxpupuli/puppet-powerdns/pull/269) ([saz](https://github.com/saz))
+- Default recursor to 5.4 and derive config format from version [\#262](https://github.com/voxpupuli/puppet-powerdns/pull/262) ([saz](https://github.com/saz))
+
+**Implemented enhancements:**
+
+- Purge `pdns.d` and `recursor.d` directories by default [\#279](https://github.com/voxpupuli/puppet-powerdns/issues/279)
+- Add support for Debian 13 [\#263](https://github.com/voxpupuli/puppet-powerdns/issues/263)
+- Only require db\_root\_password when installing the database server [\#285](https://github.com/voxpupuli/puppet-powerdns/pull/285) ([saz](https://github.com/saz))
+- Ignore database-only backend parameters for non-database backends [\#284](https://github.com/voxpupuli/puppet-powerdns/pull/284) ([saz](https://github.com/saz))
+- Remove redundant absent config file resources [\#282](https://github.com/voxpupuli/puppet-powerdns/pull/282) ([saz](https://github.com/saz))
+- Manage setuid and setgid for PowerDNS services [\#278](https://github.com/voxpupuli/puppet-powerdns/pull/278) ([alaunay](https://github.com/alaunay))
+- Move authoritative service user defaults to Hiera [\#277](https://github.com/voxpupuli/puppet-powerdns/pull/277) ([alaunay](https://github.com/alaunay))
+- Clean up tests for EOL recursor and authoritative versions [\#273](https://github.com/voxpupuli/puppet-powerdns/pull/273) ([saz](https://github.com/saz))
+- Add support for Ubuntu 26.04 [\#271](https://github.com/voxpupuli/puppet-powerdns/pull/271) ([saz](https://github.com/saz))
+- Add support for Debian 13 [\#268](https://github.com/voxpupuli/puppet-powerdns/pull/268) ([saz](https://github.com/saz))
+- Add remote and pipe authoritative backends [\#246](https://github.com/voxpupuli/puppet-powerdns/pull/246) ([mbardelmeijer](https://github.com/mbardelmeijer))
+
+**Fixed bugs:**
+
+- Fix FreeBSD backend package names to YAML null [\#276](https://github.com/voxpupuli/puppet-powerdns/pull/276) ([alaunay](https://github.com/alaunay))
+
+**Security fixes:**
+
+- PowerDNS running as privileged user if config file is wrong [\#92](https://github.com/voxpupuli/puppet-powerdns/issues/92)
+
+**Closed issues:**
+
+- New release with YAML support [\#283](https://github.com/voxpupuli/puppet-powerdns/issues/283)
+- Set default PowerDNS authoritative version to 5.1 [\#270](https://github.com/voxpupuli/puppet-powerdns/issues/270)
+- Clean up tests for EOL recursor and authoritative versions [\#267](https://github.com/voxpupuli/puppet-powerdns/issues/267)
+- Add support for `--enable-old-settings`? [\#266](https://github.com/voxpupuli/puppet-powerdns/issues/266)
+- Drop support for Debian 11 [\#265](https://github.com/voxpupuli/puppet-powerdns/issues/265)
+- Add support for Ubuntu 26.04 [\#264](https://github.com/voxpupuli/puppet-powerdns/issues/264)
+
+**Merged pull requests:**
+
+- Purge unmanaged pdns.d and recursor.d files by default [\#280](https://github.com/voxpupuli/puppet-powerdns/pull/280) ([saz](https://github.com/saz))
+- Clean up README [\#275](https://github.com/voxpupuli/puppet-powerdns/pull/275) ([saz](https://github.com/saz))
+
 ## [v7.0.0](https://github.com/voxpupuli/puppet-powerdns/tree/v7.0.0) (2026-12-08)
 
 [Full Changelog](https://github.com/voxpupuli/puppet-powerdns/compare/v6.0.0...v7.0.0)
