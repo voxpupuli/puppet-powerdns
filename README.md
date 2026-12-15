@@ -166,14 +166,11 @@ class { 'powerdns':
 }
 ```
 
-To use LDAP, you must set `backend_install` and `backend_create_tables` to
-false. For example:
+To use LDAP, set `backend` to `ldap`. For example:
 
 ```puppet
 class { 'powerdns':
-  backend               => 'ldap',
-  backend_install       => false,
-  backend_create_tables => false,
+  backend => 'ldap',
 }
 ```
 
@@ -186,26 +183,20 @@ class { 'powerdns':
 }
 ```
 
-To use LMDB, you must set `backend_install` and `backend_create_tables` to
-false. For example:
+To use LMDB, set `backend` to `lmdb`. For example:
 
 ```puppet
 class { 'powerdns':
-  backend               => 'lmdb',
-  backend_install       => false,
-  backend_create_tables => false,
+  backend => 'lmdb',
 }
 ```
 
-To use the remote backend you must set `backend_install` and
-`backend_create_tables` to false. Set connection details with
-`powerdns::config`, for example:
+To use the remote backend set `backend` to `remote`. Set connection details
+with `powerdns::config`, for example:
 
 ```puppet
 class { 'powerdns':
-  backend               => 'remote',
-  backend_install       => false,
-  backend_create_tables => false,
+  backend => 'remote',
 }
 
 powerdns::config { 'remote-connection-string':
@@ -215,15 +206,12 @@ powerdns::config { 'remote-connection-string':
 }
 ```
 
-To use the pipe backend you must set `backend_install` and
-`backend_create_tables` to false. Set `pipe-command` with
+To use the pipe backend set `backend` to `pipe`. Set `pipe-command` with
 `powerdns::config`, for example:
 
 ```puppet
 class { 'powerdns':
-  backend               => 'pipe',
-  backend_install       => false,
-  backend_create_tables => false,
+  backend => 'pipe',
 }
 
 powerdns::config { 'pipe-command':

@@ -483,84 +483,50 @@ describe 'powerdns', type: :class do
         end
 
         context 'powerdns class with ldap backend' do
-          context 'with backend_install and backend_create_tables set to false' do
-            let(:params) do
-              {
-                ldap_basedn: 'ou=foo',
-                ldap_binddn: 'foo',
-                ldap_secret: 'bar',
-                backend: 'ldap',
-                backend_install: false,
-                backend_create_tables: false,
-              }
-            end
-
-            it { is_expected.to compile.with_all_deps }
-            it { is_expected.to contain_class('powerdns::backends::ldap') }
-
-            it { is_expected.to contain_package('pdns-backend-ldap').with('ensure' => 'installed') } if facts[:os]['name'] != 'Archlinux'
-            it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') } if facts[:os]['family'] == 'Debian'
-            it { is_expected.to contain_powerdns__config('launch').with('value' => 'ldap') }
-            it { is_expected.to contain_powerdns__config('ldap-host').with('value' => 'ldap://localhost/') }
-            it { is_expected.to contain_powerdns__config('ldap-basedn').with('value' => 'ou=foo') }
-            it { is_expected.to contain_powerdns__config('ldap-secret').with('value' => 'bar') }
-            it { is_expected.to contain_powerdns__config('ldap-binddn').with('value' => 'foo') }
-            it { is_expected.to contain_powerdns__config('ldap-method').with('value' => 'strict') }
-
-            it { is_expected.to contain_file_line(format('powerdns-config-ldap-host-%{config}', config: authoritative_config)) }
-            it { is_expected.to contain_file_line(format('powerdns-config-ldap-basedn-%{config}', config: authoritative_config)) }
-            it { is_expected.to contain_file_line(format('powerdns-config-ldap-secret-%{config}', config: authoritative_config)) }
-            it { is_expected.to contain_file_line(format('powerdns-config-ldap-binddn-%{config}', config: authoritative_config)) }
-            it { is_expected.to contain_file_line(format('powerdns-config-ldap-method-%{config}', config: authoritative_config)) }
+          let(:params) do
+            {
+              ldap_basedn: 'ou=foo',
+              ldap_binddn: 'foo',
+              ldap_secret: 'bar',
+              backend: 'ldap',
+            }
           end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_class('powerdns::backends::ldap') }
+
+          it { is_expected.to contain_package('pdns-backend-ldap').with('ensure' => 'installed') } if facts[:os]['name'] != 'Archlinux'
+          it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') } if facts[:os]['family'] == 'Debian'
+          it { is_expected.to contain_powerdns__config('launch').with('value' => 'ldap') }
+          it { is_expected.to contain_powerdns__config('ldap-host').with('value' => 'ldap://localhost/') }
+          it { is_expected.to contain_powerdns__config('ldap-basedn').with('value' => 'ou=foo') }
+          it { is_expected.to contain_powerdns__config('ldap-secret').with('value' => 'bar') }
+          it { is_expected.to contain_powerdns__config('ldap-binddn').with('value' => 'foo') }
+          it { is_expected.to contain_powerdns__config('ldap-method').with('value' => 'strict') }
+
+          it { is_expected.to contain_file_line(format('powerdns-config-ldap-host-%{config}', config: authoritative_config)) }
+          it { is_expected.to contain_file_line(format('powerdns-config-ldap-basedn-%{config}', config: authoritative_config)) }
+          it { is_expected.to contain_file_line(format('powerdns-config-ldap-secret-%{config}', config: authoritative_config)) }
+          it { is_expected.to contain_file_line(format('powerdns-config-ldap-binddn-%{config}', config: authoritative_config)) }
+          it { is_expected.to contain_file_line(format('powerdns-config-ldap-method-%{config}', config: authoritative_config)) }
 
           context 'with Sensitive password' do
             let(:params) do
-              {
-                ldap_basedn: 'ou=foo',
-                ldap_binddn: 'foo',
-                ldap_secret: sensitive('secret_bar'),
-                backend: 'ldap',
-                backend_install: false,
-                backend_create_tables: false,
-              }
+              super().merge(ldap_secret: sensitive('secret_bar'))
             end
 
             it { is_expected.to contain_powerdns__config('ldap-secret').with('value' => sensitive('secret_bar')) }
           end
 
-          context 'with backend_install set to true' do
+          context 'with backend_install and backend_create_tables set to true' do
             let(:params) do
-              {
-                ldap_basedn: 'ou=foo',
-                ldap_binddn: 'foo',
-                ldap_secret: 'bar',
-                backend: 'ldap',
+              super().merge(
                 backend_install: true,
-                backend_create_tables: false,
-              }
-            end
-
-            it 'fails with backend_install' do
-              is_expected.to raise_error(%r{backend_install is not supported with ldap})
-            end
-          end
-
-          context 'with backend_create_tables set to true' do
-            let(:params) do
-              {
-                ldap_basedn: 'ou=foo',
-                ldap_binddn: 'foo',
-                ldap_secret: 'bar',
-                backend: 'ldap',
-                backend_install: false,
                 backend_create_tables: true,
-              }
+              )
             end
 
-            it 'fails' do
-              is_expected.to raise_error(%r{backend_create_tables is not supported with ldap})
-            end
+            it { is_expected.to compile.with_all_deps }
           end
         end
 
@@ -572,8 +538,6 @@ describe 'powerdns', type: :class do
               lmdb_schema_version: 2,
               lmdb_shards: 2,
               lmdb_sync_mode: 'nosync',
-              backend_install: false,
-              backend_create_tables: false,
             }
           end
 
@@ -593,33 +557,15 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_powerdns__config('lmdb-shards').with('value' => 2) }
           it { is_expected.to contain_powerdns__config('lmdb-sync-mode').with('value' => 'nosync') }
 
-          # Test that backend_install fails
-          context 'with backend_install set to true' do
+          context 'with backend_install and backend_create_tables set to true' do
             let(:params) do
-              {
-                backend: 'lmdb',
+              super().merge(
                 backend_install: true,
-              }
-            end
-
-            it 'fails with backend_install' do
-              is_expected.to raise_error(%r{backend_install is not supported with lmdb})
-            end
-          end
-
-          # Test that backend_create_tables fails
-          context 'with backend_create_tables set to true' do
-            let(:params) do
-              {
-                backend: 'lmdb',
-                backend_install: false,
                 backend_create_tables: true,
-              }
+              )
             end
 
-            it 'fails with backend_create_tables' do
-              is_expected.to raise_error(%r{backend_create_tables is not supported with lmdb})
-            end
+            it { is_expected.to compile.with_all_deps }
           end
         end
 
@@ -627,8 +573,6 @@ describe 'powerdns', type: :class do
           let(:params) do
             {
               backend: 'remote',
-              backend_install: false,
-              backend_create_tables: false,
             }
           end
 
@@ -638,31 +582,15 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') } if facts[:os]['family'] == 'Debian'
           it { is_expected.to contain_package('pdns-backend-remote').with('ensure' => 'installed') } if %w[Debian RedHat].include?(facts[:os]['family'])
 
-          context 'with backend_install set to true' do
+          context 'with backend_install and backend_create_tables set to true' do
             let(:params) do
-              {
-                backend: 'remote',
+              super().merge(
                 backend_install: true,
-              }
-            end
-
-            it 'fails with backend_install' do
-              is_expected.to raise_error(%r{backend_install is not supported with remote})
-            end
-          end
-
-          context 'with backend_create_tables set to true' do
-            let(:params) do
-              {
-                backend: 'remote',
-                backend_install: false,
                 backend_create_tables: true,
-              }
+              )
             end
 
-            it 'fails with backend_create_tables' do
-              is_expected.to raise_error(%r{backend_create_tables is not supported with remote})
-            end
+            it { is_expected.to compile.with_all_deps }
           end
         end
 
@@ -670,8 +598,6 @@ describe 'powerdns', type: :class do
           let(:params) do
             {
               backend: 'pipe',
-              backend_install: false,
-              backend_create_tables: false,
             }
           end
 
@@ -681,31 +607,15 @@ describe 'powerdns', type: :class do
           it { is_expected.to contain_package('pdns-backend-bind').with('ensure' => 'purged') } if facts[:os]['family'] == 'Debian'
           it { is_expected.to contain_package('pdns-backend-pipe').with('ensure' => 'installed') } if %w[Debian RedHat].include?(facts[:os]['family'])
 
-          context 'with backend_install set to true' do
+          context 'with backend_install and backend_create_tables set to true' do
             let(:params) do
-              {
-                backend: 'pipe',
+              super().merge(
                 backend_install: true,
-              }
-            end
-
-            it 'fails with backend_install' do
-              is_expected.to raise_error(%r{backend_install is not supported with pipe})
-            end
-          end
-
-          context 'with backend_create_tables set to true' do
-            let(:params) do
-              {
-                backend: 'pipe',
-                backend_install: false,
                 backend_create_tables: true,
-              }
+              )
             end
 
-            it 'fails with backend_create_tables' do
-              is_expected.to raise_error(%r{backend_create_tables is not supported with pipe})
-            end
+            it { is_expected.to compile.with_all_deps }
           end
         end
 

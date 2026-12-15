@@ -36,12 +36,4 @@ class powerdns::backends::lmdb (
     }
     Package[$powerdns::lmdb_backend_package_name] -> File["${powerdns::authoritative_configdir}/pdns.d"]
   }
-
-  if $powerdns::backend_install {
-    fail('backend_install is not supported with lmdb')
-  }
-
-  if $powerdns::backend_create_tables {
-    fail('backend_create_tables is not supported with lmdb')
-  }
 }

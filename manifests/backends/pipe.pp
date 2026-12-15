@@ -24,12 +24,4 @@ class powerdns::backends::pipe inherits powerdns {
       require => Package[$powerdns::authoritative_package_name],
     }
   }
-
-  if $powerdns::backend_install {
-    fail('backend_install is not supported with pipe')
-  }
-
-  if $powerdns::backend_create_tables {
-    fail('backend_create_tables is not supported with pipe')
-  }
 }

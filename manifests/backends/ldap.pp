@@ -61,12 +61,4 @@ class powerdns::backends::ldap (
       require => Package[$powerdns::authoritative_package_name],
     }
   }
-
-  if $powerdns::backend_install {
-    fail('backend_install is not supported with ldap')
-  }
-
-  if $powerdns::backend_create_tables {
-    fail('backend_create_tables is not supported with ldap')
-  }
 }
