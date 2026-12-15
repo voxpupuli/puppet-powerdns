@@ -84,9 +84,35 @@ describe 'powerdns', type: :class do
             }
           end
 
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.not_to contain_powerdns__config('gmysql-password') }
+          it { is_expected.not_to contain_mysql__db('powerdns') }
+        end
+
+        context 'powerdns class with backend_install at false and no db_root_password' do
+          let :params do
+            {
+              backend: 'mysql',
+              backend_install: false,
+              backend_create_tables: true,
+              db_password: 'bar',
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_mysql__db('powerdns') }
+        end
+
+        context 'powerdns class with backend_install at true and no db_root_password' do
+          let :params do
+            {
+              db_password: 'bar',
+            }
+          end
+
           it {
             is_expected.to raise_error(
-              %r{On MySQL 'db_root_password' must be a non-empty string when 'backend_create_tables' == true},
+              %r{'db_root_password' must be a non-empty string when 'backend_install' == true},
             )
           }
         end

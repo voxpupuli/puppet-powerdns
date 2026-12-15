@@ -239,11 +239,6 @@ class powerdns (
         }
       }
     }
-    if $backend_create_tables and $backend == 'mysql' {
-      assert_type(Variant[String[1], Sensitive[String[1]]], $db_root_password) |$expected, $actual| {
-        fail("On MySQL 'db_root_password' must be a non-empty string when 'backend_create_tables' == true")
-      }
-    }
   }
 
   # Include the required classes
