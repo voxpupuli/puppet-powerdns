@@ -8,6 +8,12 @@ These should not affect the functionality of the module.
 
 [Full Changelog](https://github.com/voxpupuli/puppet-powerdns/compare/v7.0.0...v8.0.0)
 
+> **Note:** There are no 6.0.0 or 7.0.0 releases on Puppet Forge. Both
+> versions were tagged in Git, but could not be published while the module
+> was being migrated to Vox Pupuli. Their changes are included in 8.0.0;
+> please check the changelog entries for v6.0.0 and v7.0.0 for breaking
+> changes and other important updates.
+
 **Breaking changes:**
 
 - Set default PowerDNS authoritative version to 5.1 [\#272](https://github.com/voxpupuli/puppet-powerdns/pull/272) ([saz](https://github.com/saz))
