@@ -36,6 +36,8 @@ class powerdns::recursor (
     notify  => Service['pdns-recursor'],
   }
 
+  $config_effective = deep_merge($config, $powerdns::recursor_config_data)
+
   if $powerdns::recursor_use_yaml_real {
     $zone_config = "${powerdns::recursor_configdir}/${forward_zones_file}.yml"
     ## Use New YAML based configuration
@@ -55,7 +57,7 @@ class powerdns::recursor (
       'recursor' => {
         'include_dir' => $config_includedir,
       } + $forward_block + $service_user,
-    }, $config)
+    }, $config_effective)
 
     file { $zone_config:
       ensure  => file,
@@ -98,7 +100,7 @@ class powerdns::recursor (
 
     # Add the include directory unless it is already configured through the
     # recursor config data, so a user-provided setting is not declared twice.
-    $include_dir_configured = $config.any |$conf_title, $data| {
+    $include_dir_configured = $config_effective.any |$conf_title, $data| {
       $conf_title == 'include-dir' or ($data =~ Hash and $data['setting'] == 'include-dir')
     }
     unless $include_dir_configured {

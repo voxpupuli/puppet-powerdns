@@ -47,6 +47,22 @@ powerdns::recursor::config:
       - 127.0.0.2:53
 ```
 
+The same settings can be passed directly to the `powerdns` class with the
+`recursor_config_data` parameter:
+
+```puppet
+class { 'powerdns':
+  db_password          => 's0m4r4nd0mp4ssw0rd',
+  db_root_password     => 'v3rys3c4r3',
+  recursor             => true,
+  recursor_config_data => {
+    incoming => {
+      listen => ['127.0.0.2:53'],
+    },
+  },
+}
+```
+
 ### Recursor configuration format
 
 The recursor configuration format is selected automatically from
