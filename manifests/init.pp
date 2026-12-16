@@ -37,6 +37,9 @@
 #   Recursor config directory path
 # @param recursor_config
 #   Recursor config file path
+# @param recursor_config_data
+#   Recursor configuration settings. Merged with and takes precedence over the
+#   `powerdns::recursor::config` Hiera value.
 # @param recursor_user
 #   Under which user recursor is running
 # @param recursor_group
@@ -188,6 +191,7 @@ class powerdns (
   Optional[Boolean] $recursor_use_yaml = undef,
   Optional[Stdlib::Absolutepath] $recursor_local_config_file = undef,
   Optional[Hash] $recursor_local_config = undef,
+  Hash $recursor_config_data = {},
   Powerdns::Backends $backend = 'mysql',
   Boolean $backend_install = true,
   Boolean $backend_create_tables = true,
@@ -284,7 +288,10 @@ class powerdns (
 
     # old config format
     unless $recursor_use_yaml_real {
-      $powerdns_recursor_config = lookup('powerdns::recursor::config', Hash, undef, {})
+      $powerdns_recursor_config = deep_merge(
+        lookup('powerdns::recursor::config', Hash, undef, {}),
+        $recursor_config_data,
+      )
       $powerdns_recursor_settings = $powerdns_recursor_config.map |$title, $data| {
         $data['setting'] ? { undef => $title, default => $data['setting'] }
       }

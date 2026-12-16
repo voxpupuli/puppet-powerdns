@@ -67,6 +67,7 @@ The following parameters are available in the `powerdns` class:
 * [`recursor_service_name`](#-powerdns--recursor_service_name)
 * [`recursor_configdir`](#-powerdns--recursor_configdir)
 * [`recursor_config`](#-powerdns--recursor_config)
+* [`recursor_config_data`](#-powerdns--recursor_config_data)
 * [`recursor_user`](#-powerdns--recursor_user)
 * [`recursor_group`](#-powerdns--recursor_group)
 * [`recursor_file_owner`](#-powerdns--recursor_file_owner)
@@ -231,6 +232,15 @@ Recursor config directory path
 Data type: `Stdlib::Absolutepath`
 
 Recursor config file path
+
+##### <a name="-powerdns--recursor_config_data"></a>`recursor_config_data`
+
+Data type: `Hash`
+
+Recursor configuration settings. Merged with and takes precedence over the
+`powerdns::recursor::config` Hiera value.
+
+Default value: `{}`
 
 ##### <a name="-powerdns--recursor_user"></a>`recursor_user`
 

@@ -888,6 +888,36 @@ describe 'powerdns', type: :class do
           end
         end
 
+        context 'powerdns class with recursor YAML config parameter' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.4',
+              recursor_config_data: {
+                'incoming' => {
+                  'listen' => ['127.0.0.2:53'],
+                },
+              },
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+
+          it 'renders the recursor config with the configured settings' do
+            is_expected.to contain_file("#{recursor_dir}/recursor.conf").with_content(<<~EOS)
+              ---
+              recursor:
+                include_dir: "#{recursor_dir}/recursor.d"
+                setuid: #{recursor_service[:user]}
+                setgid: #{recursor_service[:group]}
+              incoming:
+                listen:
+                - 127.0.0.2:53
+            EOS
+          end
+        end
+
         # test the old style forward zones (legacy config format)
         context 'powerdns class with the recursor with forward zones' do
           let(:params) do
