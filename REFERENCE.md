@@ -238,7 +238,9 @@ Recursor config file path
 Data type: `Hash`
 
 Recursor configuration settings. Merged with and takes precedence over the
-`powerdns::recursor::config` Hiera value.
+`powerdns::recursor::config` Hiera value. With the YAML format this is a
+nested settings hash. With the legacy INI format each entry uses the
+`powerdns::config` attributes (`setting`, `value`, `ensure`, `type`).
 
 Default value: `{}`
 

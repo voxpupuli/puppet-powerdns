@@ -918,6 +918,49 @@ describe 'powerdns', type: :class do
           end
         end
 
+        context 'powerdns class with recursor INI config parameter' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.1',
+              recursor_use_yaml: false,
+              recursor_config_data: {
+                'local-address-recursor' => {
+                  'setting' => 'local-address',
+                  'value' => '127.0.0.2',
+                },
+              },
+            }
+          end
+
+          it { is_expected.to compile.with_all_deps }
+
+          it 'declares the configured setting' do
+            is_expected.to contain_powerdns__config('local-address-recursor').with_setting('local-address').with_value('127.0.0.2')
+          end
+        end
+
+        context 'powerdns class with recursor INI config parameter in YAML shape' do
+          let(:params) do
+            {
+              recursor: true,
+              authoritative: false,
+              recursor_version: '5.1',
+              recursor_use_yaml: false,
+              recursor_config_data: {
+                'incoming' => {
+                  'listen' => ['127.0.0.2:53'],
+                },
+              },
+            }
+          end
+
+          it 'fails with a shape hint' do
+            is_expected.to compile.and_raise_error(%r{recursor_config_data entry 'incoming' has unsupported keys for the legacy INI format: listen})
+          end
+        end
+
         # test the old style forward zones (legacy config format)
         context 'powerdns class with the recursor with forward zones' do
           let(:params) do
