@@ -1,6 +1,6 @@
 {
   "name": "puppet-powerdns",
-  "version": "8.0.0",
+  "version": "8.1.0",
   "author": "Vox Pupuli",
   "summary": "A module to install and configure PowerDNS 4.x authoritative server and recursor",
   "license": "Apache-2.0",
