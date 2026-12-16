@@ -63,6 +63,11 @@ class { 'powerdns':
 }
 ```
 
+With the legacy INI format, `recursor_config_data` uses the
+`powerdns::config` shape instead of nested settings
+(`title => { setting => ..., value => ... }`), the same shape as the
+`powerdns::recursor::config` Hiera value described below.
+
 ### Recursor configuration format
 
 The recursor configuration format is selected automatically from

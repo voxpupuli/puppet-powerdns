@@ -39,7 +39,9 @@
 #   Recursor config file path
 # @param recursor_config_data
 #   Recursor configuration settings. Merged with and takes precedence over the
-#   `powerdns::recursor::config` Hiera value.
+#   `powerdns::recursor::config` Hiera value. With the YAML format this is a
+#   nested settings hash. With the legacy INI format each entry uses the
+#   `powerdns::config` attributes (`setting`, `value`, `ensure`, `type`).
 # @param recursor_user
 #   Under which user recursor is running
 # @param recursor_group
@@ -288,6 +290,15 @@ class powerdns (
 
     # old config format
     unless $recursor_use_yaml_real {
+      $recursor_config_data.each |$conf_title, $data| {
+        unless $data =~ Hash {
+          fail("powerdns::recursor_config_data entry '${conf_title}' must be a Hash with powerdns::config attributes (setting, value, ensure, type) for the legacy INI format")
+        }
+        $invalid_keys = $data.keys - ['setting', 'value', 'ensure', 'type']
+        unless empty($invalid_keys) {
+          fail("powerdns::recursor_config_data entry '${conf_title}' has unsupported keys for the legacy INI format: ${invalid_keys.join(', ')}. Use the powerdns::config hash shape (setting, value, ensure, type)")
+        }
+      }
       $powerdns_recursor_config = deep_merge(
         lookup('powerdns::recursor::config', Hash, undef, {}),
         $recursor_config_data,
