@@ -4,15 +4,17 @@ All notable changes to this project will be documented in this file.
 Each new release typically also includes the latest modulesync defaults.
 These should not affect the functionality of the module.
 
+## [v8.1.0](https://github.com/voxpupuli/puppet-powerdns/tree/v8.1.0) (2026-12-16)
+
+[Full Changelog](https://github.com/voxpupuli/puppet-powerdns/compare/v8.0.0...v8.1.0)
+
+**Implemented enhancements:**
+
+- Add recursor config parameter to powerdns class [\#287](https://github.com/voxpupuli/puppet-powerdns/pull/287) ([saz](https://github.com/saz))
+
 ## [v8.0.0](https://github.com/voxpupuli/puppet-powerdns/tree/v8.0.0) (2026-12-15)
 
 [Full Changelog](https://github.com/voxpupuli/puppet-powerdns/compare/v7.0.0...v8.0.0)
-
-> **Note:** There are no 6.0.0 or 7.0.0 releases on Puppet Forge. Both
-> versions were tagged in Git, but could not be published while the module
-> was being migrated to Vox Pupuli. Their changes are included in 8.0.0;
-> please check the changelog entries for v6.0.0 and v7.0.0 for breaking
-> changes and other important updates.
 
 **Breaking changes:**
 
